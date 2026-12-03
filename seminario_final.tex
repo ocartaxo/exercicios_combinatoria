@@ -77,10 +77,10 @@
 \makeatletter
 \setbeamertemplate{frametitle}{%
   \nointerlineskip%
-  \begin{beamercolorbox}[wd=\paperwidth, leftskip=0.65cm, rightskip=0.65cm, ht=0.78cm, dp=0.16cm]{frametitle}%
+  \begin{beamercolorbox}[wd=\paperwidth, leftskip=0.65cm, rightskip=0.65cm, ht=0.95cm, dp=0.10cm]{frametitle}%
     {\usebeamerfont{frametitle}\insertframetitle}%
     \ifx\insertframesubtitle\@empty\else%
-      \par\vspace{0.5pt}{\usebeamerfont{framesubtitle}\color{MutedCol}\insertframesubtitle}%
+      \par\vspace{0.2pt}{\usebeamerfont{framesubtitle}\color{MutedCol}\insertframesubtitle}%
     \fi
   \end{beamercolorbox}%
   \nointerlineskip%
@@ -94,7 +94,7 @@
   {\color{Primary!15}\hrule height 0.5pt}%
   \begin{beamercolorbox}[wd=\paperwidth, ht=0.38cm, dp=0.12cm, leftskip=0.65cm, rightskip=0.65cm]{footline}%
     \usebeamerfont{footline}%
-    \textcolor{Primary}{\bfseries Equipe 1 (IC -- UFBA)}%
+    \textcolor{Primary}{\bfseries Equipe 1}%
     \hfill%
     Jogos Maker--Breaker: Potenciais, $G(n,p)$ e Box Games%
     \hfill%
@@ -510,28 +510,43 @@
 
     \begin{column}{0.43\textwidth}
       \centering
-      \fitbox{\linewidth}{5.4cm}{%
+      \fitbox{\linewidth}{5.0cm}{%
         \begin{tikzpicture}
-          % Caso (1:1)
-          \node[font=\scriptsize\bfseries, text=Primary] at (2.5, 4.1) {Caso $(1:1)$ --- Erd\H{o}s--Selfridge};
-          \draw[thick, Primary] (0.3, 3.35) -- (4.7, 3.35);
-          \fill[Primary] (2.5, 3.35) -- (2.3, 3.05) -- (2.7, 3.05) -- cycle;
+          % ==================== Caso (1:1) ====================
+          \draw[thick, Primary] (0.2, 3.80) -- (5.8, 3.80);
+          \fill[Primary] (3.0, 3.80) -- (2.78, 3.46) -- (3.22, 3.46) -- cycle;
 
-          \node[flowbox=MakerCol, minimum width=1.85cm] at (1.15, 3.7) {Maker ($1$):\\$\times 2 \;(+\,1)$};
-          \node[flowbox=BreakerCol, minimum width=1.85cm] at (3.85, 3.7) {Breaker ($1$):\\$-1$ guloso};
-          \node[font=\scriptsize, text=MutedCol] at (2.5, 2.75) {Base $\lambda = 2$, expoente $-|A|$};
+          \node[flowbox=MakerCol, minimum width=2.35cm, inner sep=4pt, anchor=south] (m1) at (1.45, 3.88)
+            {Maker ($1$):\\$\times 2 \;(+\,1)$};
+          \node[flowbox=BreakerCol, minimum width=2.35cm, inner sep=4pt, anchor=south] (b1) at (4.55, 3.88)
+            {Breaker ($1$):\\$-1$ guloso};
 
-          \draw[Primary!25, thick, dashed] (0.1, 2.4) -- (4.9, 2.4);
+          \path (m1.north) -- (b1.north)
+            node[midway, above=0.16cm, font=\scriptsize\bfseries, text=Primary]
+            {Caso $(1:1)$ --- Erd\H{o}s--Selfridge};
 
-          % Caso (a:b)
+          \node[font=\scriptsize, text=MutedCol, anchor=north] at (3.0, 3.36)
+            {Base $\lambda = 2$, \; expoente $-|A|$};
+
+          % Separador
+          \draw[Primary!25, thick, dashed] (0.1, 2.82) -- (5.9, 2.82);
+
+          % ==================== Caso (a:b) ====================
           \begin{scope}[visible on=<2->]
-            \node[font=\scriptsize\bfseries, text=Primary] at (2.5, 2.05) {Caso $(a:b)$ --- Beck (1982)};
-            \draw[thick, Primary] (0.3, 1.3) -- (4.7, 1.3);
-            \fill[Primary] (2.5, 1.3) -- (2.3, 1.0) -- (2.7, 1.0) -- cycle;
+            \draw[thick, Primary] (0.2, 1.05) -- (5.8, 1.05);
+            \fill[Primary] (3.0, 1.05) -- (2.78, 0.71) -- (3.22, 0.71) -- cycle;
 
-            \node[flowbox=MakerCol, minimum width=1.95cm] at (1.15, 1.65) {Maker ($a$):\\$\times (1+b)\;(+b)$};
-            \node[flowbox=BreakerCol, minimum width=1.95cm] at (3.85, 1.65) {Breaker ($b$):\\$-b$ gulosos};
-            \node[pill=Primary] at (2.5, 0.5) {Base $\lambda = 1+b$, \; peso $(1+b)^{-|A|/a}$};
+            \node[flowbox=MakerCol, minimum width=2.35cm, inner sep=4pt, anchor=south] (m2) at (1.45, 1.13)
+              {Maker ($a$):\\$\times (1+b)\;(+b)$};
+            \node[flowbox=BreakerCol, minimum width=2.35cm, inner sep=4pt, anchor=south] (b2) at (4.55, 1.13)
+              {Breaker ($b$):\\$-b$ gulosos};
+
+            \path (m2.north) -- (b2.north)
+              node[midway, above=0.16cm, font=\scriptsize\bfseries, text=Primary]
+              {Caso $(a:b)$ --- Beck (1982)};
+
+            \node[pill=Primary, anchor=north] at (3.0, 0.58)
+              {Base $\lambda = 1+b$, \; peso $(1+b)^{-|A|/a}$};
           \end{scope}
         \end{tikzpicture}%
       }
