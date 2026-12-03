@@ -13,4 +13,7 @@
 *.lof
 *.lot
 *.pdf
+*.nav
+*.snm
 .vscode/
+
