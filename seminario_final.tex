@@ -1,18 +1,21 @@
-% !TEX program = xelatex
+% !TEX program = lualatex
 \documentclass[aspectratio=169, 11pt]{beamer}
 
 % ============================================================================
-% PACOTES E COMPATIBILIDADE (pdfLaTeX - Overleaf / TeX Live)
+% PREAMBULO LIMPO (fontspec + babel + Noto Sans + Beamer + TikZ)
+% Nota: para compilar em pdfLaTeX no Overleaf, substitua fontspec + \babelfont
+% por \usepackage[utf8]{inputenc}, \usepackage[T1]{fontenc} e \usepackage{lmodern}.
 % ============================================================================
-\usepackage[utf8]{inputenc}
-\usepackage[T1]{fontenc}
-\usepackage[brazil]{babel}
-\usepackage{lmodern}
-\renewcommand{\familydefault}{\sfdefault}
+\usepackage{fontspec}
+\usepackage[portuguese, shorthands=off]{babel}
+
+\babelfont{rm}{Noto Sans}
+\babelfont{sf}{Noto Sans}
+\usefonttheme{professionalfonts}
 
 \usepackage{amsmath, amssymb, mathtools}
 \usepackage{booktabs, array}
-\usepackage[most]{tcolorbox}
+\usepackage[skins]{tcolorbox}
 \usepackage{tikz}
 \usetikzlibrary{
   arrows.meta,
@@ -26,7 +29,7 @@
 }
 
 % ============================================================================
-% PALETA SEMANTICA DE CORES
+% PALETA SEMANTICA DE CORES (IDENTIDADE ORIGINAL PRESERVADA)
 % ============================================================================
 \definecolor{Primary}{HTML}{16324F}      % Azul marinho institucional
 \definecolor{PrimaryLight}{HTML}{EBF1F6} % Fundo suave primario
@@ -67,17 +70,17 @@
 
 % Compacta espacamento vertical de equacoes em display
 \AtBeginDocument{%
-  \setlength{\abovedisplayskip}{3.5pt plus 1pt minus 1pt}%
-  \setlength{\belowdisplayskip}{3.5pt plus 1pt minus 1pt}%
-  \setlength{\abovedisplayshortskip}{2pt}%
-  \setlength{\belowdisplayshortskip}{2pt}%
+  \setlength{\abovedisplayskip}{3pt plus 1pt minus 1pt}%
+  \setlength{\belowdisplayskip}{3pt plus 1pt minus 1pt}%
+  \setlength{\abovedisplayshortskip}{1.5pt}%
+  \setlength{\belowdisplayshortskip}{1.5pt}%
 }
 
-% Cabecalho enxuto (sem marcador de apresentador)
+% Cabecalho enxuto
 \makeatletter
 \setbeamertemplate{frametitle}{%
   \nointerlineskip%
-  \begin{beamercolorbox}[wd=\paperwidth, leftskip=0.65cm, rightskip=0.65cm, ht=0.95cm, dp=0.10cm]{frametitle}%
+  \begin{beamercolorbox}[wd=\paperwidth, leftskip=0.65cm, rightskip=0.65cm, ht=0.90cm, dp=0.10cm]{frametitle}%
     {\usebeamerfont{frametitle}\insertframetitle}%
     \ifx\insertframesubtitle\@empty\else%
       \par\vspace{0.2pt}{\usebeamerfont{framesubtitle}\color{MutedCol}\insertframesubtitle}%
@@ -96,7 +99,7 @@
     \usebeamerfont{footline}%
     \textcolor{Primary}{\bfseries Equipe 1}%
     \hfill%
-    Jogos Maker--Breaker: Potenciais, $G(n,p)$ e Box Games%
+    Jogos Maker--Breaker: Potenciais, $G(n,p)$ e \emph{Box Games}%
     \hfill%
     \textcolor{Primary}{\bfseries \insertframenumber\,/\,\inserttotalframenumber}%
   \end{beamercolorbox}%
@@ -117,14 +120,28 @@
 }
 
 % ============================================================================
+% LEGENDA VISUAL FIXA NO CANTO SUPERIOR DIREITO (SUPORTE A INVERSAO DE PAPEIS)
+% ============================================================================
+\newcommand{\rolebadge}[2][MakerCol]{%
+  \begin{tikzpicture}[remember picture, overlay]
+    \node[
+      anchor=north east,
+      fill=#1!11, draw=#1, line width=0.8pt,
+      rounded corners=3pt, inner xsep=6.5pt, inner ysep=3.2pt,
+      font=\scriptsize\bfseries, text=#1
+    ] at ([xshift=-0.65cm, yshift=-0.22cm]current page.north east) {#2};
+  \end{tikzpicture}%
+}
+
+% ============================================================================
 % CAIXAS ARREDONDADAS (tcolorbox) - COMPACTAS E COM TITULO ENTRE CHAVES {#1}
 % ============================================================================
 \tcbset{
   sembox/.style={
     enhanced, arc=3pt, boxrule=0.75pt,
-    left=6pt, right=6pt, top=3.5pt, bottom=3.5pt,
+    left=6pt, right=6pt, top=3.2pt, bottom=3.2pt,
     toptitle=2pt, bottomtitle=2pt,
-    before skip=2pt, after skip=4pt,
+    before skip=2pt, after skip=3.5pt,
     fonttitle=\bfseries\footnotesize,
     fontupper=\small
   }
@@ -148,28 +165,63 @@
 }
 
 % ============================================================================
+% CAIXA DE ETAPA COM DESTAQUE ATIVO E ESMAECIMENTO
+% Uso: \stepcard{<slides ativos>}{<slide de entrada>}{<cor>}{<etiqueta>}{<texto>}
+% ============================================================================
+\newcommand{\stepcard}[5]{%
+  \onslide<#2->{%
+    \alt<#1>{%
+      \begin{tcolorbox}[
+        enhanced, colback=#3!9, colframe=#3,
+        borderline west={3.2pt}{0pt}{#3},
+        arc=3pt, boxrule=0.8pt,
+        left=6.5pt, right=6.5pt, top=2.6pt, bottom=2.6pt,
+        before skip=1.5pt, after skip=2.5pt
+      ]
+        \footnotesize
+        {\bfseries\color{#3}#4}\enspace {\color{TextDark}#5}
+      \end{tcolorbox}%
+    }{%
+      \begin{tcolorbox}[
+        enhanced, colback=BgLight!55, colframe=MutedCol!30,
+        borderline west={3.2pt}{0pt}{MutedCol!35},
+        arc=3pt, boxrule=0.8pt,
+        left=6.5pt, right=6.5pt, top=2.6pt, bottom=2.6pt,
+        before skip=1.5pt, after skip=2.5pt
+      ]
+        \footnotesize
+        {\bfseries\color{MutedCol!60}#4}\enspace {\color{TextDark!28}#5}
+      \end{tcolorbox}%
+    }%
+  }%
+}
+
+% ============================================================================
 % BARRA DE ESTADO FIXA PARA TRANSICOES DE JOGO
 % ============================================================================
 \newcommand{\gamebar}[4]{%
+  \vspace*{-0.22cm}%
   \begin{tcolorbox}[
     enhanced, colback=Primary!6, colframe=Primary!45,
-    arc=2.5pt, boxrule=0.55pt, left=5pt, right=5pt, top=2.2pt, bottom=2.2pt,
-    before skip=0pt, after skip=4pt
+    arc=2.5pt, boxrule=0.55pt, left=5pt, right=5pt, top=2pt, bottom=2pt,
+    before skip=0pt, after skip=5pt
   ]
   \scriptsize
-  \textcolor{Primary}{\bfseries Jogo:} #1 \;\;\textcolor{MutedCol}{|}\;\;
-  \textcolor{Primary}{\bfseries Come\c{c}a:} #2 \;\;\textcolor{MutedCol}{|}\;\;
-  \textcolor{Primary}{\bfseries Vit\'oria:} #3 \;\;\textcolor{MutedCol}{|}\;\;
-  \textcolor{Primary}{\bfseries T\'ecnica:} #4
+  \textcolor{Primary}{\bfseries Jogo:} #1 \enspace\textcolor{MutedCol}{|}\enspace
+  \textcolor{Primary}{\bfseries Começa:} #2 \enspace\textcolor{MutedCol}{|}\enspace
+  \textcolor{Primary}{\bfseries Vitória:} #3 \enspace\textcolor{MutedCol}{|}\enspace
+  \textcolor{Primary}{\bfseries Técnica:} #4
   \end{tcolorbox}%
 }
 
 % ============================================================================
-% ESTILOS TIKZ GLOBAIS
+% ESTILOS TIKZ GLOBAIS (NUNCA DEFINIR ESTILOS COM #1 DENTRO DE FRAMES)
 % ============================================================================
 \tikzset{
   invisible/.style={opacity=0, text opacity=0},
+  dimmed/.style={opacity=0.25, text opacity=0.25},
   visible on/.style={alt={#1{}{invisible}}},
+  dim on/.style={alt={#1{dimmed}{}}},
   alt/.code args={<#1>#2#3}{%
     \alt<#1>{\pgfkeysalso{#2}}{\pgfkeysalso{#3}}%
   },
@@ -181,6 +233,7 @@
   myarrow/.style={-{Stealth[length=5.5pt, width=4.5pt]}, thick, draw=#1},
   makeredge/.style={draw=MakerCol, line width=1.6pt},
   breakeredge/.style={draw=BreakerCol, line width=1.4pt, dashed},
+  thinnededge/.style={draw=AccentCol, line width=1.4pt, densely dotted},
   mutededge/.style={draw=MutedCol!70, line width=0.9pt, densely dotted},
   keptedge/.style={draw=Primary!85, line width=1.2pt}
 }
@@ -193,13 +246,25 @@
 % METADADOS
 % ============================================================================
 \title{Jogos Maker--Breaker}
-\subtitle{Potenciais Enviesados, Transfer\^encia Probabil\'istica e \emph{Box Games}}
+\subtitle{Potenciais Enviesados, Transferência Probabilística e \emph{Box Games}}
 \author{Equipe 1}
-\institute{Combinat\'oria Extremal e Probabil\'istica \quad $|$ \quad Instituto de Computa\c{c}\~ao -- UFBA}
-\date{Semin\'ario Final}
+\institute{Combinatória Extremal e Probabilística \quad $|$ \quad Instituto de Computação -- UFBA}
+\date{Seminário Final}
 
 \begin{document}
 
+% ============================================================================
+% ATO I (BLOCO 1 — APRESENTADOR 1): CONTINUIDADE DO SEMINARIO 1, PARADOXO E
+% CAIXA DE FERRAMENTAS DETERMINISTICA (FRAMES 1 A 8)
+% ============================================================================
+
+% FALA: (Apresentador 1) Bom dia! No encerramento do Seminario 1, deixamos uma
+% promessa explicita: descobrir o que acontece quando o jogo deixa de ser
+% balanceado (1:1) e ganha vies (a:b), trazendo os potenciais ponderados de Beck
+% e os Box Games. Hoje cumprimos essa promessa — e vamos alem, levando o jogo
+% para o tabuleiro aleatorio G(n,p). Observe que as setas na tela indicam a
+% progressao LOGICA do argumento, nao a ordem cronologica (Chvatal-Erdos e de
+% 1978, antes de Beck 1982).
 % ============================================================================
 % FRAME 1: CAPA
 % ============================================================================
@@ -213,9 +278,9 @@
 
   \vspace{0.85cm}
   \begin{center}
-    {\scriptsize\bfseries\color{Primary} SEMIN\'ARIO FINAL $\cdot$ EQUIPE 1}\par\vspace{0.3cm}
+    {\scriptsize\bfseries\color{Primary} SEMINÁRIO FINAL $\cdot$ EQUIPE 1}\par\vspace{0.3cm}
     {\huge\bfseries\color{Primary} Jogos Maker--Breaker}\par\vspace{0.2cm}
-    {\large\color{TextDark} Potenciais Enviesados, Transfer\^encia Probabil\'istica e \emph{Box Games}}\par\vspace{0.55cm}
+    {\large\color{TextDark} Potenciais Enviesados, Transferência Probabilística e \emph{Box Games}}\par\vspace{0.55cm}
 
     \fitbox{0.92\linewidth}{1.0cm}{%
       \begin{tikzpicture}
@@ -235,42 +300,52 @@
     }
 
     \par\vspace{0.95cm}
-    {\small\color{Primary}\bfseries Combinat\'oria Extremal e Probabil\'istica \quad $|$ \quad IC -- UFBA}\par\vspace{0.08cm}
+    {\small\color{Primary}\bfseries Combinatória Extremal e Probabilística \quad $|$ \quad IC -- UFBA}\par\vspace{0.08cm}
     {\scriptsize\color{MutedCol} Salvador -- BA}
   \end{center}
 \end{frame}
 
+% FALA: (Apresentador 1) Este e o mapa da nossa jornada em 4 etapas: partimos da
+% base ja construida no Seminario 1, expandimos para jogos enviesados em K_n,
+% saltamos para tabuleiros aleatorios G(n,p) — onde faremos a prova formal
+% principal — e fechamos com a barreira local dos Box Games. Antes de qualquer
+% teorema, porem, um paradoxo concreto: imagine jogar conectividade em G(n,p)
+% com dois jogadores completamente ALEATORIOS. Maker ficaria com uma fracao
+% 1/(b+1) das arestas presentes, ou seja, um grafo aleatorio com densidade
+% p/(b+1); pelo limiar classico de Erdos-Renyi, isso conecta quando b esta na
+% escala pn / ln n. Pergunta central: jogadores PERFEITOS e deterministicos
+% realmente obedecem a mesma escala de dois jogadores jogando as cegas?
 % ============================================================================
-% FRAME 2: ROTEIRO DO SEMINARIO (DIAGRAMA 1)
+% FRAME 2: ROTEIRO DO SEMINARIO E O ENIGMA DA CONECTIVIDADE (SEM SPOILER)
 % ============================================================================
-\begin{frame}{Roteiro do Semin\'ario}{Progress\~ao t\'ecnica cont\'inua em 4 etapas}
+\begin{frame}{Roteiro do Seminário}{Do Seminário 1 ao enigma da conectividade em grafos aleatórios}
   \centering
-  \vspace{0.2cm}
-  \fitbox{0.98\linewidth}{2.3cm}{%
+  \vspace{0.10cm}
+  \fitbox{0.98\linewidth}{2.08cm}{%
     \begin{tikzpicture}[node distance=0.6cm]
       \node[stage=Primary] (s1) {%
         {\bfseries\color{Primary} 1. Erd\H{o}s--Selfridge (1973)}\\[3pt]
         Potencial $\Phi(M,B)$\\
         Jogo $(1:1)$ guloso\\
-        {\tiny\color{MutedCol} Retomada enxuta}
+        {\tiny\color{Primary}\bfseries Base do Seminário 1 (retomada)}
       };
       \node[stage=MakerCol, right=of s1, visible on=<2->] (s2) {%
         {\bfseries\color{MakerCol} 2. Beck (1982)}\\[3pt]
         Potencial enviesado $(a:b)$\\
         Dualidade de cortes em $K_n$\\
-        {\tiny\color{MutedCol} Conceitual $\to \sum 2^{-|A|/B}<1$}
+        {\tiny\color{MutedCol} Salto 1: $(1:1) \to (1:b)$}
       };
       \node[stage=Primary, right=of s2, visible on=<3->] (s3) {%
         {\bfseries\color{Primary} 3. Stojakovi\'c--Szab\'o (2005)}\\[3pt]
         Afinamento em $G(n,p)$\\
-        Chernoff + Uni\~ao\\
-        {\tiny\color{MakerCol}\bfseries Prova Formal (Teos. 5 e 9)}
+        Chernoff + União\\
+        {\tiny\color{MakerCol}\bfseries Salto 2: Prova Formal (Teos. 5 e 9)}
       };
       \node[stage=BreakerCol, right=of s3, visible on=<4->] (s4) {%
         {\bfseries\color{BreakerCol} 4. Chv\'atal--Erd\H{o}s (1978)}\\[3pt]
         \emph{Box Game} e $H_{k-1}$\\
         Isolamento (Teo. 8)\\
-        {\tiny\color{MutedCol} Barreira local e s\'intese}
+        {\tiny\color{MutedCol} Salto 3: barreira local e síntese}
       };
 
       \draw[myarrow=Primary, visible on=<2->] (s1) -- (s2);
@@ -279,51 +354,59 @@
     \end{tikzpicture}%
   }
 
-  \vspace{0.35cm}
+  \vspace{0.20cm}
   \onslide<4->{%
-    \begin{keybox}{Objetivo Unificador}
-      Determinar a escala exata do vi\'es cr\'itico da conectividade em $G(n,p)$:
-      \[
-        b_{\mathcal{T}}^p(n) = \Theta\!\left(\frac{pn}{\ln n}\right) \quad \text{para } p > C\frac{\ln n}{n},
-        \qquad \text{recuperando } K_n \text{ quando } p=1.
-      \]
+    \begin{keybox}{O Enigma da Conectividade em $G(n,p)$}
+      \footnotesize
+      \begin{itemize}
+        \setlength{\itemsep}{2pt}
+        \setlength{\parskip}{0pt}
+        \item \textbf{Definição:} seja $\mathcal{T}$ a família de árvores geradoras de $K_n$. O \textbf{viés crítico} $b_{\mathcal{T}}^p(n)$ é a variável aleatória dada pelo maior inteiro $b$ para o qual \textbf{Maker} vence o jogo $(1:b)$ de conectividade em $E(G(n,p))$.
+        \item \textbf{Heurística (jogadores aleatórios):} Maker termina com $\approx \frac{p}{b+1}\binom{n}{2}$ arestas $\implies$ conexo se $b \lesssim \frac{pn}{\ln n}$.
+        \item \textbf{Pergunta central:} dois jogadores \emph{perfeitos e determinísticos} obedecem à mesma escala $\Theta\!\left(\frac{pn}{\ln n}\right)$ \textbf{a.a.s.}?
+      \end{itemize}
     \end{keybox}
   }
 \end{frame}
 
+% FALA: (Apresentador 1) Em dois minutos, recapitulamos a Tecnica A do
+% Seminario 1: o metodo "quase-probabilistico" de Erdos-Selfridge. Pesos que
+% parecem probabilidades geram uma estrategia 100% deterministica e polinomial
+% que escapa do caos combinatorio da arvore de jogadas. Um detalhe importante
+% de rigor na retomada: se Maker abre com m_1, o potencial dobra no maximo para
+% 2*Phi_0 < 1; a partir dai, o pareamento correto na demonstracao e (b_i, m_{i+1})
+% — primeiro Breaker escolhe o elemento livre de maior peso w(b_i), e so entao
+% computamos o proximo lance m_{i+1} de Maker, garantindo Delta Phi <= 0.
 % ============================================================================
-% BLOCO 1: A PONTE DETERMINISTICA (FRAMES 3 A 8)
+% FRAME 3: RETOMADA DO SEMINARIO 1 — ERDOS-SELFRIDGE
 % ============================================================================
-
-% ============================================================================
-% FRAME 3: RETOMADA ERDOS-SELFRIDGE (DIAGRAMA 2)
-% ============================================================================
-\begin{frame}{Retomada: Potencial de Erd\H{o}s--Selfridge (1973)}{Mec\^anica do jogo $(1:1)$ e estrat\'egia gulosa}
-  \gamebar{Maker--Breaker $(1:1)$ em $(X,\mathcal{F})$}{Maker (ou Breaker)}{Maker completa um $A\in\mathcal{F}$}{Fun\c{c}\~ao potencial $\Phi(M,B)$}
+\begin{frame}{Retomada do Seminário 1: Erd\H{o}s--Selfridge (1973)}{Técnica A: o método quase-probabilístico e o pareamento guloso $(b_i, m_{i+1})$}
+  \gamebar{Maker--Breaker $(1:1)$ em $(X,\mathcal{F})$}{Maker (ou Breaker)}{Maker completa um $A\in\mathcal{F}$}{Função potencial $\Phi(M,B)$}
 
   \begin{columns}[c, onlytextwidth]
-    \begin{column}{0.54\textwidth}
-      \begin{thmbox}{Crit\'erio de Erd\H{o}s--Selfridge (1973)}
-        Se $\displaystyle\sum_{A\in\mathcal{F}} 2^{-|A|} < \frac{1}{2}$ (Maker come\c{c}a), Breaker vence.
-        {\scriptsize (Se Breaker come\c{c}a, basta $< 1$.)}
+    \begin{column}{0.55\textwidth}
+      \begin{thmbox}{Critério de Erd\H{o}s--Selfridge (1973)}
+        \footnotesize
+        Se $\displaystyle\sum_{A\in\mathcal{F}} 2^{-|A|} < \frac{1}{2}$ (Maker começa), Breaker vence.
+        {\scriptsize (Se Breaker começa, basta $< 1$.)}
       \end{thmbox}
 
-      \vspace{0.08cm}
-      \small
+      \vspace{0.05cm}
+      \footnotesize
       \begin{itemize}[<+->]
         \setlength{\itemsep}{2pt}
-        \item \textbf{Potencial:} $\Phi(M,B) = \sum_{A\in\mathcal{F},\; A\cap B=\emptyset} 2^{-|A\setminus M|}$.
-        \item \textbf{Peso local:} $w(z) = \sum_{z\in A,\; A\cap B=\emptyset} 2^{-|A\setminus M|}$.
-        \item \textbf{Guloso:} Maker soma $+w(z)$; Breaker maximiza $w(z')$ e subtrai $-w(z')$.
-        \item \textbf{Invariante:} $\Phi < 1$ sempre $\Rightarrow$ nenhum $A$ atinge peso $2^0=1$.
+        \item \textbf{Potencial e pesos:} $\Phi(M,B) = \sum_{A\in\mathcal{F},\; A\cap B=\emptyset} 2^{-|A\setminus M|}$, com $w(z)$ e $w(x,y)$ somando sobre $A$ ativos contendo $z$ ou $\{x,y\}$.
+        \item \textbf{Abertura (Maker):} após o primeiro lance $m_1$, vale $\Phi(\{m_1\},\emptyset) \le 2\Phi_0 < 1$.
+        \item \textbf{Pareamento $(b_i, m_{i+1})$:} Breaker escolhe $b_i \in \operatorname*{arg\,max}_{z\text{ livre}} w(z)$; o lance seguinte $m_{i+1}$ de Maker satisfaz $\Delta\Phi = -w(b_i) + w(m_{i+1}) - w(b_i, m_{i+1}) \le 0$.
+        \item \textbf{Invariante:} $\Phi < 1$ sempre $\Rightarrow$ nenhum $A\in\mathcal{F}$ atinge peso $2^0=1$.
       \end{itemize}
     \end{column}
 
-    \begin{column}{0.43\textwidth}
+    \begin{column}{0.42\textwidth}
       \centering
-      \fitbox{\linewidth}{5.0cm}{%
+      \fitbox{\linewidth}{4.9cm}{%
         \begin{tikzpicture}
-          % Vertices do hipergrafo (formato compacto)
+          % Vertices do hipergrafo
           \node[vtx, fill=MakerBg, draw=MakerCol, text=MakerCol] (v1) at (1.0, 2.5) {$v_1$};
           \node[vtx] (v2) at (2.5, 2.8) {$v_2$};
           \node[vtx] (v3) at (2.0, 1.5) {$v_3$};
@@ -358,92 +441,129 @@
   \end{columns}
 \end{frame}
 
+% FALA: (Apresentador 1) Onde o Seminario 1 parou? La tambem vimos duas
+% aplicacoes diretas do criterio (1:1): a otimalidade uniforme m*(r) = 2^{r-1}
+% via acoplamento indutivo de duas copias de H_{r-1} a uma raiz x_0, e o
+% Clique Game — notando apenas que aqui harmonizamos a notacao de (K_N, K_q)
+% para (K_n, K_r), reencontrando o ponto de quebra r ~ 2 log_2 n. Mas por que
+% isso nao basta para conectividade? Pelo teorema de Lehman, K_n ja contem
+% duas arvores geradoras disjuntas em arestas para todo n >= 4 — logo Maker
+% vence a conectividade (1:1) facilmente (mesmo jogando em segundo!). Para
+% tornar o jogo nao trivial, precisamos dar vies b >> 1 a Breaker e ativar
+% a primeira promessa do Seminario 1: potenciais ponderados de Beck.
 % ============================================================================
-% FRAME 4: ALCANCE E LIMITE DO METODO (1:1)
+% FRAME 4: ONDE O SEMINARIO 1 PARA E O SEMINARIO FINAL COMECA
 % ============================================================================
-\begin{frame}{Alcance do M\'etodo $(1:1)$ e a Necessidade de Vi\'es}{Corol\'arios do Semin\'ario 1 e motiva\c{c}\~ao para $(a:b)$}
+\begin{frame}{Onde o Seminário 1 Para e o Seminário Final Começa}{Técnicas B e C do Seminário 1 e a transição para jogos enviesados $(a:b)$}
   \begin{columns}[T, onlytextwidth]
     \begin{column}{0.48\textwidth}
-      \begin{defbox}{Otimalidade Uniforme}
-        Hipergrafos $r$-uniformes em $(1:1)$:
+      \begin{defbox}{Técnica B: Otimalidade Uniforme}
+        \footnotesize
+        Menor $|\mathcal{F}|$ de hipergrafo $r$-uniforme com vitória de Maker (Maker começando):
+        \vspace{-2pt}
         \[
           m^*(r) = 2^{r-1}.
         \]
+        \vspace{-4pt}
         \begin{itemize}
-          \setlength{\itemsep}{1.5pt}
+          \setlength{\itemsep}{1pt}
+          \setlength{\parskip}{0pt}
           \item Limite inferior: Erd\H{o}s--Selfridge.
-          \item Constru\c{c}\~ao justa por indu\c{c}\~ao recursiva.
+          \item Construção indutiva: duas cópias disjuntas $\mathcal{H}_{r-1}$ acopladas à raiz $x_0$.
         \end{itemize}
       \end{defbox}
     \end{column}
 
     \begin{column}{0.48\textwidth}
-      \begin{defbox}{Controle Global: Cliques em $E(K_n)$}
-        Breaker impede $K_r$ de Maker se:
+      \begin{defbox}{Técnica C: Cliques em $E(K_n)$}
+        \footnotesize
+        {\scriptsize\color{MutedCol}(Notação unificada: $(K_N,K_q)\to(K_n,K_r)$.)} Breaker impede $K_r$ de Maker se:
+        \vspace{-2pt}
         \[
-          \binom{n}{r} 2^{-\binom{r}{2}} < \frac{1}{2}.
+          \binom{n}{r} 2^{-\binom{r}{2}} < \frac{1}{2} \;\;(\text{quebra } r \approx 2\log_2 n).
         \]
+        \vspace{-4pt}
         \begin{itemize}
-          \setlength{\itemsep}{1.5pt}
-          \item Sem busca exaustiva de estrat\'egias.
-          \item Estimativa puramente combinat\'oria.
+          \setlength{\itemsep}{1pt}
+          \setlength{\parskip}{0pt}
+          \item Controle global sem busca na árvore.
+          \item Estimativa puramente combinatória.
         \end{itemize}
       \end{defbox}
     \end{column}
   \end{columns}
 
-  \vspace{0.18cm}
+  \vspace{0.05cm}
   \onslide<2->{%
-    \begin{warnbox}{Por que $(1:1)$ n\~ao basta para Conectividade?}
+    \begin{warnbox}{Por que $(1:1)$ não basta para Conectividade?}
+      \footnotesize
       \begin{itemize}
         \setlength{\itemsep}{1.5pt}
-        \item Em $E(K_n)$ no regime $(1:1)$, Maker constr\'oi uma \'arvore geradora facilmente.
-        \item Para equilibrar o jogo, damos a Breaker um \textbf{vi\'es} $b \gg 1$ arestas/turno: jogo $(1:b)$.
-        \item \textbf{Pr\'oximo passo:} generalizar $\Phi(M,B)$ para jogos enviesados $(a:b)$ (\textbf{Beck, 1982}).
+        \setlength{\parskip}{0pt}
+        \item Em $E(K_n)$ no regime $(1:1)$, Maker constrói uma árvore geradora trivialmente.
+        \item Para equilibrar o jogo, damos a Breaker um \textbf{viés} $b \gg 1$ arestas/turno: jogo $(1:b)$.
+        \item \textbf{Salto 1:} generalizar $\Phi(M,B)$ para jogos enviesados $(a:b)$ (\textbf{Beck, 1982}).
       \end{itemize}
     \end{warnbox}
   }
 \end{frame}
 
+% FALA: (Apresentador 1 — PERGUNTA A PLATEIA) Antes de olhar a tabela, uma
+% pergunta: no Seminario 1, a funcao potencial sempre servia para provar que
+% BREAKER consegue BLOQUEAR uma familia de conjuntos. Aqui queremos provar que
+% MAKER consegue CONSTRUIR uma arvore geradora. Como transformar construcao em
+% bloqueio? (Pausa breve.) Pela dualidade de cortes! Um subgrafo gerador e
+% conexo se, e somente se, intercepta todo corte nao trivial delta(S). Assim,
+% no jogo auxiliar sobre a familia de cortes C, nosso Maker da conectividade
+% veste o papel de Cut-Breaker (1 lance/turno) e o Breaker vira Cut-Maker
+% (b lances/turno). Fiquem de olho no selo verde no canto superior direito!
 % ============================================================================
-% FRAME 5: CONECTIVIDADE (1:b) E DUALIDADE DE CORTES (DIAGRAMA 3)
+% FRAME 5: CONECTIVIDADE (1:b) E DUALIDADE DE CORTES
 % ============================================================================
-\begin{frame}{Conectividade $(1:b)$ em $K_n$ e Dualidade de Cortes}{Invertendo construir em bloquear}
-  \gamebar{Conectividade $(1:b)$ em $E(K_n)$}{Maker ($1$ aresta/turno)}{Subgrafo gerador conexo}{Dualidade com cortes $\mathcal{C}$}
+\begin{frame}{Conectividade $(1:b)$ em $K_n$ e Dualidade}{Invertendo construir em bloquear}
+  \rolebadge[MakerCol]{Maker da conectividade = Cut-Breaker}
 
-  \begin{columns}[c, onlytextwidth]
-    \begin{column}{0.54\textwidth}
-      \begin{defbox}{Fam\'ilia de Cortes N\~ao Triviais}
-        $\mathcal{C} = \{\delta(S) : \emptyset \neq S \subsetneq V(K_n)\}$, onde $\delta(S)$ s\~ao as arestas entre $S$ e $V(K_n)\setminus S$.
+  \gamebar{Conectividade $(1:b)$ em $K_n$}{Maker ($1$/turno)}{Grafo gerador conexo}{Dualidade de cortes $\mathcal{C}$}
+
+  \begin{columns}[T, onlytextwidth]
+    \begin{column}{0.56\textwidth}
+      \begin{defbox}{Família de Cortes Não Triviais}
+        \footnotesize
+        $\mathcal{C} = \{\delta(S) : \emptyset \neq S \subsetneq V(K_n)\}$: arestas entre $S$ e $V(K_n)\setminus S$.
       \end{defbox}
 
-      \vspace{0.08cm}
-      \small
+      \vspace{0.02cm}
+      \footnotesize
       \begin{itemize}[<+->]
-        \setlength{\itemsep}{2pt}
-        \item \textbf{Dualidade:} subgrafo gerador \'e conexo $\iff$ intercepta \emph{todo} corte $\delta(S)\in\mathcal{C}$.
-        \item \textbf{Invers\~ao:} vencer conectividade $=$ \textbf{bloquear} $\mathcal{C}$.
+        \setlength{\itemsep}{1.5pt}
+        \setlength{\topsep}{1pt}
+        \setlength{\parskip}{0pt}
+        \item \textbf{Dualidade:} subgrafo gerador é conexo $\iff$ intercepta \emph{todo} corte $\delta(S)\in\mathcal{C}$.
+        \item \textbf{Inversão:} vencer conectividade $=$ \textbf{bloquear} $\mathcal{C}$.
       \end{itemize}
 
       \vspace{0.12cm}
       \onslide<3->{%
-        \centering
+        {\centering
         \scriptsize
-        \setlength{\tabcolsep}{4pt}
+        \renewcommand{\arraystretch}{0.92}
+        \setlength{\tabcolsep}{3.5pt}
+        \setlength{\aboverulesep}{1.5pt}
+        \setlength{\belowrulesep}{1.5pt}
         \begin{tabular}{@{}lcc@{}}
           \toprule
           \textbf{Jogo Original} & \textbf{Jogo Auxiliar ($\mathcal{C}$)} & \textbf{Lances} \\
           \midrule
-          \textcolor{MakerCol}{\bfseries Maker} (abre) & \textcolor{MakerCol}{\bfseries CutBreaker} (bloqueia) & $b_{\mathrm{aux}} = 1$ \\
-          \textcolor{BreakerCol}{\bfseries Breaker} & \textcolor{BreakerCol}{\bfseries CutMaker} (preenche) & $a_{\mathrm{aux}} = b$ \\
+          \textcolor{MakerCol}{\bfseries Maker} (abre) & \textcolor{MakerCol}{\bfseries Cut-Breaker} (bloqueia) & $b_{\mathrm{aux}} = 1$ \\
+          \textcolor{BreakerCol}{\bfseries Breaker} & \textcolor{BreakerCol}{\bfseries Cut-Maker} (preenche) & $a_{\mathrm{aux}} = b$ \\
           \bottomrule
-        \end{tabular}
+        \end{tabular}\par}%
       }
     \end{column}
 
-    \begin{column}{0.43\textwidth}
+    \begin{column}{0.41\textwidth}
       \centering
-      \fitbox{\linewidth}{4.9cm}{%
+      \fitbox{\linewidth}{4.3cm}{%
         \begin{tikzpicture}
           % Vertices de S
           \node[vtx] (u1) at (0.8, 2.9) {$u_1$};
@@ -484,31 +604,49 @@
   \end{columns}
 \end{frame}
 
+% FALA: (Apresentador 1) Cumprindo a primeira promessa do Seminario 1, aqui
+% esta o potencial ponderado de Beck (1982). Note que para a = b = 1 recuperamos
+% exatamente a base 2 de Erdos-Selfridge! Separando intuicao de prova formal:
+% na balanca, Breaker faz b escolhas gulosas que compensam um fator multiplicativo
+% (1+b), distribuido entre os a lances de Maker. Na demonstracao formal, a chave
+% e que cada um dos a lances de Maker multiplica pesos por lambda = (1+b)^{1/a},
+% e a soma geometrica (lambda - 1) * sum_{j=0}^{a-1} lambda^j = lambda^a - 1 = b
+% casa exatamente com o desconto das b escolhas gulosas de Breaker (equivalente
+% a convexidade de t |-> (1+b)^{t/a}).
 % ============================================================================
-% FRAME 6: CRITERIO ENVIESADO DE BECK (DIAGRAMA 4)
+% FRAME 6: CRITERIO ENVIESADO DE BECK (POTENCIAL DINAMICO EXPLICITO)
 % ============================================================================
-\begin{frame}{Crit\'erio Enviesado de Beck (1982)}{Intui\c{c}\~ao da base $(1+b)$ e da escala $|A|/a$}
+\begin{frame}{Critério Enviesado de Beck (1982)}{Generalizando a base $2$ do Seminário 1 para $(a:b)$}
   \begin{columns}[c, onlytextwidth]
-    \begin{column}{0.54\textwidth}
-      \begin{thmbox}{Crit\'erio Enviesado de Beck (1982)}
-        No jogo $(a:b)$ sobre $(X,\mathcal{F})$ com Maker come\c{c}ando, Breaker vence se:
+    \begin{column}{0.55\textwidth}
+      \begin{thmbox}{Critério Enviesado de Beck (1982)}
+        \footnotesize
+        No jogo $(a:b)$ sobre $(X,\mathcal{F})$ com Maker começando, Breaker vence se:
         \[
           \sum_{A\in\mathcal{F}} (1+b)^{-|A|/a} < \frac{1}{1+b}.
         \]
-        {\scriptsize \textbf{Se Breaker come\c{c}a:} basta $\sum_{A\in\mathcal{F}} (1+b)^{-|A|/a} < 1$.}
+        {\scriptsize \textbf{Se Breaker começa:} basta $\sum_{A\in\mathcal{F}} (1+b)^{-|A|/a} < 1$.}
       \end{thmbox}
 
-      \vspace{0.08cm}
-      \small
+      \vspace{0.04cm}
+      \begin{defbox}{Potencial Dinâmico Enviesado (caso $(1:1) \Rightarrow$ base $2$)}
+        \footnotesize
+        \[
+          \Phi(M,B) = \sum_{A\in\mathcal{F},\; A\cap B=\emptyset} (1+b)^{-|A\setminus M|/a}.
+        \]
+      \end{defbox}
+
+      \vspace{0.03cm}
+      \footnotesize
       \begin{itemize}[<+->]
-        \setlength{\itemsep}{2pt}
-        \item \textbf{For\c{c}a de Breaker ($b$):} $b$ escolhas gulosas absorvem fator $\lambda = 1+b$ (pois $\lambda - 1 = b$).
-        \item \textbf{For\c{c}a de Maker ($a$):} $(1+b)$ divide-se entre $a$ lances $\Rightarrow$ peso $(1+b)^{-1/a}$ por elemento.
-        \item \textbf{Quem come\c{c}a:} se Maker abre, pode multiplicar $\Phi_0$ por at\'e $(1+b)$.
+        \setlength{\itemsep}{1.5pt}
+        \item \textbf{Intuição (Breaker):} $b$ escolhas gulosas absorvem fator $\lambda^a = 1+b$.
+        \item \textbf{Intuição (Maker):} $(1+b)$ divide-se entre $a$ lances $\Rightarrow$ peso $(1+b)^{-1/a}$/elemento.
+        \item \textbf{Quem começa:} se Maker abre, pode multiplicar $\Phi_0$ por até $(1+b)$.
       \end{itemize}
     \end{column}
 
-    \begin{column}{0.43\textwidth}
+    \begin{column}{0.42\textwidth}
       \centering
       \fitbox{\linewidth}{5.0cm}{%
         \begin{tikzpicture}
@@ -523,10 +661,10 @@
 
           \path (m1.north) -- (b1.north)
             node[midway, above=0.16cm, font=\scriptsize\bfseries, text=Primary]
-            {Caso $(1:1)$ --- Erd\H{o}s--Selfridge};
+            {Caso $(1:1)$ --- Seminário 1};
 
           \node[font=\scriptsize, text=MutedCol, anchor=north] at (3.0, 3.36)
-            {Base $\lambda = 2$, \; expoente $-|A|$};
+            {Base $1+1 = 2$, \; expoente $-|A|$};
 
           % Separador
           \draw[Primary!25, thick, dashed] (0.1, 2.82) -- (5.9, 2.82);
@@ -546,7 +684,7 @@
               {Caso $(a:b)$ --- Beck (1982)};
 
             \node[pill=Primary, anchor=north] at (3.0, 0.58)
-              {Base $\lambda = 1+b$, \; peso $(1+b)^{-|A|/a}$};
+              {Base $1+b$, \; peso $(1+b)^{-|A|/a}$};
           \end{scope}
         \end{tikzpicture}%
       }
@@ -554,335 +692,449 @@
   \end{columns}
 \end{frame}
 
+% FALA: (Apresentador 1) Aplicando Beck a familia de cortes C com a_aux = b e
+% b_aux = 1 (e Cut-Breaker comecando!), a base vira 1+1 = 2 e o expoente e
+% -|A|/b. A contagem binomial separa naturalmente dois regimes: cortes pequenos
+% (s <= (epsilon/2)n), onde o decaimento exponencial vence o fator linear en, e
+% cortes grandes (s > (epsilon/2)n), onde en/s e constante enquanto a potencia
+% despenca abaixo de n^{-1/2}. Reparem nesse fator ln 2 na resposta: ele e o
+% "custo" de trabalharmos com a base 2 do potencial! Guardem esse ln 2 na mente.
 % ============================================================================
-% FRAME 7: APLICACAO AOS CORTES DE Kn
+% FRAME 7: APLICACAO AOS CORTES DE Kn (DOIS REGIMES EM MINICAIXAS)
 % ============================================================================
-\begin{frame}{Aplica\c{c}\~ao aos Cortes de $K_n$}{Contagem binomial e limite de vit\'oria de Maker}
+\begin{frame}{Aplicação aos Cortes de $K_n$}{Contagem binomial e limite de vitória de Maker unificado em $\ln n$}
+  \rolebadge[MakerCol]{Maker da conectividade = Cut-Breaker}
+
   \small
   \begin{itemize}[<+->]
-    \setlength{\itemsep}{4pt}
-    \item \textbf{Substitui\c{c}\~ao no crit\'erio de Beck} ($a_{\mathrm{aux}} = b$, $b_{\mathrm{aux}} = 1$, bloqueador come\c{c}a):
+    \setlength{\itemsep}{3pt}
+    \item \textbf{Critério de Beck em $\mathcal{C}$} ($a_{\mathrm{aux}} = b$, $b_{\mathrm{aux}} = 1$, Cut-Breaker começa):
       \[
         \text{Base } 1 + b_{\mathrm{aux}} = 2 \quad \Longrightarrow \quad \sum_{A\in\mathcal{C}} 2^{-|A|/b} < 1.
       \]
-    \item \textbf{Contagem dos cortes:} cada corte $\delta(S)$ tem representante $S$ com $1 \le |S| = s \le \lfloor n/2\rfloor$, tamanho $|A| = s(n-s)$ e no m\'aximo $\binom{n}{s} \le \left(\frac{en}{s}\right)^s$ escolhas:
+    \item \textbf{Contagem dos cortes:} cada corte $\delta(S)$ tem representante $1 \le |S| = s \le \lfloor n/2\rfloor$, tamanho $|A| = s(n-s)$ e no máximo $\binom{n}{s} \le \left(\frac{en}{s}\right)^s$ escolhas:
       \[
         \sum_{A\in\mathcal{C}} 2^{-|A|/b}
         \le \sum_{s=1}^{\lfloor n/2\rfloor} \binom{n}{s} 2^{-s(n-s)/b}
         \le \sum_{s=1}^{\lfloor n/2\rfloor} \left(\frac{en}{s}\, 2^{-(n-s)/b}\right)^{\!s}.
       \]
-    \item \textbf{Regime assint\'otico:} fixado $\epsilon \in (0,1)$, separando $s \le \frac{\epsilon}{2}n$ e $s > \frac{\epsilon}{2}n$, a soma tende a $0$ (logo $< 1$) para $n$ grande sempre que:
+    \item \textbf{Partição assintótica (fixado $\epsilon\in(0,1)$ e $b \le (1-\epsilon)\ln 2 \cdot \frac{n}{\ln n}$):}\par\vspace{2pt}
+      \begin{minipage}[t]{0.485\linewidth}
+        \begin{tcolorbox}[enhanced, arc=2.5pt, boxrule=0.65pt, colback=PrimaryLight, colframe=Primary,
+          left=5pt, right=5pt, top=2.5pt, bottom=2.5pt, before skip=1pt, after skip=2pt]
+          \scriptsize
+          \textcolor{Primary}{\bfseries Regime 1 ($s \le \frac{\epsilon}{2}n$):}\\[1.5pt]
+          O decaimento $2^{-(n-s)/b} \le n^{-1-\eta}$ ($\eta>0$) domina o fator linear $en$.
+        \end{tcolorbox}
+      \end{minipage}\hfill%
+      \begin{minipage}[t]{0.485\linewidth}
+        \begin{tcolorbox}[enhanced, arc=2.5pt, boxrule=0.65pt, colback=MakerBg, colframe=MakerCol,
+          left=5pt, right=5pt, top=2.5pt, bottom=2.5pt, before skip=1pt, after skip=2pt]
+          \scriptsize
+          \textcolor{MakerCol}{\bfseries Regime 2 ($s > \frac{\epsilon}{2}n$):}\\[1.5pt]
+          $\frac{en}{s} \le \frac{2e}{\epsilon}$ é constante enquanto $2^{-(n-s)/b} \le n^{-1/2}$.
+        \end{tcolorbox}
+      \end{minipage}
+      \vspace{1pt}
       \[
-        b \le (1-\epsilon)\frac{n}{\log_2 n} = (1-\epsilon)\ln 2 \cdot \frac{n}{\ln n}.
+        \Longrightarrow\quad \sum_{A\in\mathcal{C}} 2^{-|A|/b} \longrightarrow 0 \;(<1)
+        \quad\text{para } b \le \textcolor{MakerCol}{\mathbf{(1-\epsilon)\ln 2 \cdot \frac{n}{\ln n}}}
+        \quad\text{\scriptsize\color{MutedCol}($2^{-x}=e^{-x\ln 2}$).}
       \]
   \end{itemize}
 \end{frame}
 
+% FALA: (Apresentador 1 -> PASSAGEM DE BASTAO PARA APRESENTADOR 2)
+% Chegamos a uma virada metodologica crucial. No Seminario 1 e aqui em Beck,
+% a probabilidade foi apenas uma metafora deterministica — o "fake probabilistic
+% method". Agora, no Bloco 2, a aleatoriedade entra de VERDADE no tabuleiro
+% via G(n,p). Como transferir esta desigualdade deterministica de K_n para um
+% grafo aleatorio esparso sem misturar sorteio e estrategia? Passo a palavra
+% para o Apresentador 2 mostrar o truque de separar a aleatoriedade antes do jogo!
 % ============================================================================
 % FRAME 8: PONTE DETERMINISTICA -> TABULEIRO ALEATORIO
 % ============================================================================
-\begin{frame}{Ponte Determin\'istica $\longrightarrow$ Tabuleiro Aleat\'orio}{Do grafo completo $K_n$ ao grafo aleat\'orio $G(n,p)$}
-  \vspace{0.05cm}
-  \begin{thmbox}{Resultado do Bloco Determin\'istico (Beck em $K_n$)}
-    Definindo o par\^ametro auxiliar $B := (1-\epsilon)\dfrac{n}{\log_2 n} = (1-\epsilon)\ln 2 \cdot \dfrac{n}{\ln n}$, a fam\'ilia de cortes $\mathcal{C}$ de $K_n$ satisfaz, para $n$ suficientemente grande:
+\begin{frame}{Ponte Determinística $\longrightarrow$ Tabuleiro Aleatório}{Do método quase-probabilístico à probabilidade real em $G(n,p)$}
+  \vspace{0.04cm}
+  \begin{thmbox}{Resultado do Bloco Determinístico (Beck em $K_n$)}
+    \footnotesize
+    Definindo o parâmetro auxiliar \textbf{unificado em $\ln n$}:
+    \[
+      B \;:=\; (1-\epsilon)\ln 2 \cdot \frac{n}{\ln n}
+      \qquad\text{\scriptsize\color{MutedCol}(equivalente a $(1-\epsilon)\frac{n}{\log_2 n}$ via $\log_2 n = \frac{\ln n}{\ln 2}$)},
+    \]
+    a família de cortes $\mathcal{C}$ de $K_n$ satisfaz, para $n$ suficientemente grande:
     \[
       \sum_{A\in\mathcal{C}} 2^{-|A|/B} < 1.
     \]
   \end{thmbox}
 
-  \vspace{0.22cm}
+  \vspace{0.14cm}
   \onslide<2->{%
-    \begin{keybox}{Pergunta Motivadora: E em $G(n,p)$?}
+    \begin{keybox}{Salto 2: Da Metáfora Probabilística ao Tabuleiro Aleatório $G(n,p)$}
+      \footnotesize
       \begin{itemize}
         \setlength{\itemsep}{2pt}
-        \item Em $K_n$, o tabuleiro completo \'e determin\'istico e conhecemos todo $|A| = s(n-s)$.
-        \item \textbf{E se o tabuleiro for o grafo aleat\'orio $G(n,p)$?}
-        \item Como transferir $\sum_{A\in\mathcal{C}} 2^{-|A|/B} < 1$ de $K_n$ para o subgrafo esparso $G(n,p)$?
+        \item No Seminário 1 e em Beck, a aleatoriedade foi apenas metáfora (\emph{fake probabilistic method}): o tabuleiro $K_n$ era fixo e determinístico.
+        \item Agora $G(n,p)$ introduz \textbf{aleatoriedade real} no tabuleiro: cada corte perde uma fração $(1-p)$ de suas arestas.
+        \item \textbf{Estratégia:} isolar toda a aleatoriedade \emph{antes} do jogo e transferir $\sum_{A\in\mathcal{C}} 2^{-|A|/B} < 1$ para $G(n,p)$.
       \end{itemize}
     \end{keybox}
   }
 \end{frame}
 
 % ============================================================================
-% BLOCO 2: O CLIMAX PROBABILISTICO / PROVA FORMAL (FRAMES 9 A 14)
+% ATO II (BLOCO 2 — APRESENTADOR 2): O CLIMAX DEMONSTRATIVO: ALEATORIEDADE
+% ANTES DO JOGO (FRAMES 9 A 13)
 % ============================================================================
 
+% FALA: (Apresentador 2) Obrigado! Vamos formalizar o tabuleiro aleatorio G(n,p)
+% como um afinamento X_p de um hipergrafo (X, F). Um cuidado sutil e essencial
+% de definicao: a familia induzida F_p (o traco) e formada pelas intersecoes
+% A \cap X_p, e NAO pela subfamilia dos A totalmente contidos em X_p! Por que?
+% Porque em conectividade, mesmo que um corte perca arestas no sorteio de G(n,p),
+% Maker ainda precisa bloquear as arestas SOBREVIVENTES A_p daquele corte. No
+% diagrama a direita, as arestas solidas sobrevivem e as pontilhadas somem;
+% para o conjunto A destacado, duas arestas sobrevivem em verde e a aresta v_3v_6
+% e removida pelo afinamento (em ambar).
 % ============================================================================
-% FRAME 9: MODELO G(n,p) E AFINAMENTO ALEATORIO (DIAGRAMA 5)
+% FRAME 9: MODELO G(n,p) E AFINAMENTO ALEATORIO (DEFINICAO DE F_p + TIKZ LIMPO)
 % ============================================================================
-\begin{frame}{Modelo $G(n,p)$ e Afinamento Aleat\'orio $X_p$}{Conectividade sobre um tabuleiro aleat\'orio}
+\begin{frame}{Modelo $G(n,p)$ e Afinamento Aleatório $X_p$}{Conectividade sobre um tabuleiro aleatório}
   \gamebar{Conectividade $(1:b)$ em $E(G(n,p))$}{Maker ($1$ aresta/turno)}{Bloquear $\mathcal{C}_p$ a.a.s.}{Afinamento + Chernoff + Beck}
 
   \begin{columns}[c, onlytextwidth]
     \begin{column}{0.53\textwidth}
-      \begin{defbox}{Grafo Aleat\'orio Binomial $G(n,p)$}
-        Cada aresta de $K_n$ \'e mantida independentemente com probabilidade $p = p(n) \in [0,1]$.\\
+      \begin{defbox}{Grafo Aleatório Binomial $G(n,p)$}
+        \footnotesize
+        Cada aresta de $K_n$ é mantida independentemente com probabilidade $p = p(n) \in [0,1]$.
         Uma propriedade vale \textbf{a.a.s.} se sua probabilidade tende a $1$ quando $n\to\infty$.
       \end{defbox}
 
-      \vspace{0.08cm}
-      \small
+      \vspace{0.05cm}
+      \footnotesize
       \begin{itemize}[<+->]
         \setlength{\itemsep}{2pt}
         \item \textbf{Afinamento:} dado $(X,\mathcal{F})$, forme $X_p \subseteq X$ retendo cada elemento com prob.\ $p$.
-        \item \textbf{Sobrevivente:} $A_p := A \cap X_p$.
-        \item \textbf{Distribui\c{c}\~ao:} $|A_p| \sim \Bin(|A|, p)$ e $\E|A_p| = p|A|$.
+        \item \textbf{Família induzida (traço):} $\mathcal{F}_p := \{A \cap X_p : A \in \mathcal{F}\}$ (e $\mathcal{C}_p := \{A \cap E(G(n,p)) : A \in \mathcal{C}\}$), \textbf{distinta} de $\{A \in \mathcal{F} : A \subseteq X_p\}$.
+        \item \textbf{Sobrevivente:} $A_p := A \cap X_p$, com $|A_p| \sim \Bin(|A|, p)$ e $\E|A_p| = p|A|$.
       \end{itemize}
     \end{column}
 
     \begin{column}{0.44\textwidth}
       \centering
-      \fitbox{\linewidth}{5.0cm}{%
+      \fitbox{\linewidth}{4.95cm}{%
         \begin{tikzpicture}
           % Hexagono de 6 vertices
           \foreach \i/\ang in {1/90, 2/30, 3/-30, 4/-90, 5/-150, 6/150}{
-            \node[vtx] (n\i) at (\ang:1.6cm) {$v_\i$};
+            \node[vtx] (n\i) at (\ang:1.58cm) {$v_\i$};
           }
 
-          % Arestas removidas (1-p)
-          \draw[mutededge] (n1)--(n3) (n1)--(n4) (n2)--(n5) (n2)--(n6) (n3)--(n5) (n4)--(n6) (n2)--(n4) (n1)--(n5);
+          % Arestas removidas (1-p) — ja presentes no overlay 1 (inclui n3--n6)
+          \draw[mutededge] (n1)--(n3) (n1)--(n4) (n2)--(n5) (n2)--(n6) (n3)--(n5) (n3)--(n6) (n4)--(n6) (n2)--(n4) (n1)--(n5);
 
-          % Arestas mantidas (p)
-          \draw[keptedge] (n1)--(n2) (n2)--(n3) (n4)--(n5) (n5)--(n6) (n6)--(n1);
+          % Arestas mantidas (p) — ja presentes no overlay 1 (inclui n3--n4)
+          \draw[keptedge] (n1)--(n2) (n2)--(n3) (n3)--(n4) (n4)--(n5) (n5)--(n6) (n6)--(n1);
 
-          % Destaque para um conjunto A
-          \draw[makeredge, visible on=<2->] (n3)--(n4);
+          % Overlay 2: sobrepoe arestas sobreviventes de A em verde e removida em ambar pontilhado
           \draw[makeredge, visible on=<2->] (n2)--(n3);
-          \draw[breakeredge, visible on=<2->] (n3)--(n6);
+          \draw[makeredge, visible on=<2->] (n3)--(n4);
+          \draw[thinnededge, visible on=<2->] (n3)--(n6);
 
-          % Rotulos
-          \node[font=\scriptsize, text=MutedCol] at (0, 2.1)
-            {S\'olida: mantida ($p$) \; $|$ \; Pontilhada: removida ($1-p$)};
-          \node[pill=MakerCol, visible on=<2->] at (0, -2.15)
-            {$A_p = A \cap X_p$: arestas sobreviventes};
+          % Legendas
+          \node[font=\scriptsize, text=MutedCol] at (0, 2.08)
+            {Sólida: mantida ($p$) \; $|$ \; Pontilhada: removida ($1-p$)};
+          \node[pill=MakerCol, visible on=<2->] at (0, -2.08)
+            {$A_p = A \cap X_p$: arestas sobreviventes de $A$};
+          \node[font=\tiny\bfseries, text=AccentCol, visible on=<2->] at (0, -2.52)
+            {Âmbar pontilhada ($v_3 v_6$): aresta de $A$ removida pelo afinamento};
         \end{tikzpicture}%
       }
     \end{column}
   \end{columns}
 \end{frame}
 
+% FALA: (Apresentador 2) Eis a arquitetura genial de Stojakovic e Szabo (2005):
+% separamos o problema em dois atos estanques. No Ato I, a Natureza sorteia
+% X_{n,p} uma unica vez e provamos, via Chernoff + uniao, que a.a.s. TODOS os
+% conjuntos A preservam ao menos (1-delta)p|A| elementos. Uma vez condicionado
+% nesse evento bom, a aleatoriedade desaparece completamente: no Ato II jogamos
+% um jogo puramente deterministico em (X_{n,p}, F_{n,p}) com o criterio de Beck
+% reescalado para B' = (1-delta)pB. Vamos provar o Teorema 5 integralmente agora.
 % ============================================================================
-% FRAME 10: ARQUITETURA DA TRANSFERENCIA E TEOREMA 5 (DIAGRAMA 6)
+% FRAME 10: ARQUITETURA DA TRANSFERENCIA E TEOREMA 5
 % ============================================================================
-\begin{frame}{Arquitetura da Transfer\^encia e Teorema 5}{Separa\c{c}\~ao em dois atos: aleatoriedade antes do jogo}
+\begin{frame}{Arquitetura da Transferência e Teorema 5}{Separação em dois atos: aleatoriedade antes do jogo}
   \centering
-  \fitbox{0.96\linewidth}{1.55cm}{%
+  \fitbox{0.96\linewidth}{1.48cm}{%
     \begin{tikzpicture}[node distance=0.75cm]
-      \node[flowbox=Primary, minimum width=3.5cm, minimum height=1.0cm] (a1) {%
+      \node[flowbox=Primary, minimum width=3.5cm, minimum height=0.98cm] (a1) {%
         {\bfseries\color{Primary} Ato I: Sorteio}\\[1pt]
-        Natureza sorteia $X_p \subseteq X$\\[-1pt]
+        Natureza sorteia $X_{n,p} \subseteq X_n$\\[-1pt]
         {\tiny\color{MutedCol} (toda aleatoriedade ocorre aqui)}
       };
-      \node[flowbox=AccentCol, right=of a1, minimum width=3.9cm, minimum height=1.0cm, visible on=<2->] (a2) {%
-        {\bfseries\color{AccentCol} Evento de Concentra\c{c}\~ao}\\[1pt]
-        Chernoff + Uni\~ao $\Rightarrow$ a.a.s.\\[-1pt]
-        $|A_p| > (1-\delta)p|A|\;\;\forall A\in\mathcal{F}$
+      \node[flowbox=AccentCol, right=of a1, minimum width=3.9cm, minimum height=0.98cm, visible on=<2->] (a2) {%
+        {\bfseries\color{AccentCol} Evento de Concentração}\\[1pt]
+        Chernoff + União $\Rightarrow$ a.a.s.\\[-1pt]
+        $|A_p| > (1-\delta)p|A|\;\;\forall A\in\mathcal{F}_n$
       };
-      \node[flowbox=MakerCol, right=of a2, minimum width=3.5cm, minimum height=1.0cm, visible on=<3->] (a3) {%
-        {\bfseries\color{MakerCol} Ato II: Jogo Determin\'istico}\\[1pt]
-        Crit\'erio de Beck em $(X_p,\mathcal{F}_p)$\\[-1pt]
-        {\tiny\color{MutedCol} com $B' = (1-\delta)pB$}
+      \node[flowbox=MakerCol, right=of a2, minimum width=3.6cm, minimum height=0.98cm, visible on=<3->] (a3) {%
+        {\bfseries\color{MakerCol} Ato II: Jogo Determinístico}\\[1pt]
+        Critério de Beck em $(X_{n,p},\mathcal{F}_{n,p})$\\[-1pt]
+        {\tiny\color{MutedCol} com $B' := (1-\delta)pB$}
       };
       \draw[myarrow=Primary, visible on=<2->] (a1) -- (a2);
       \draw[myarrow=MakerCol, visible on=<3->] (a2) -- (a3);
     \end{tikzpicture}%
   }
 
-  \vspace{0.12cm}
+  \vspace{0.08cm}
   \onslide<3->{%
     \begin{thmbox}{Teorema 5 (Stojakovi\'c--Szab\'o, 2005)}
-      Seja $(X,\mathcal{F})$ sequ\^encia de hipergrafos e $B = B(n) > 0$ com:
+      \footnotesize
+      Fixado $\delta \in (0,1)$, seja $(X_n,\mathcal{F}_n)$ uma sequência de hipergrafos com $p = p(n) \in (0,1]$ e $B = B(n) > 0$ tais que:
       \[
-        \text{(H1)}\;\; \sum_{A\in\mathcal{F}} 2^{-|A|/B} < 1,
+        \text{(H1)}\;\; \sum_{A\in\mathcal{F}_n} 2^{-|A|/B} < 1,
         \qquad
-        \text{(H2)}\;\; m_n := \min_{A\in\mathcal{F}} \frac{|A|}{B} \to \infty,
+        \text{(H2)}\;\; m_n := \min_{A\in\mathcal{F}_n} \frac{|A|}{B} \to \infty,
         \qquad
         \text{(H3)}\;\; p > \frac{4\ln 2}{\delta^2 B}.
       \]
-      Fixado $\delta \in (0,1)$, ent\~ao \textbf{a.a.s.}:
+      Definindo $\mathbf{B' := (1-\delta)pB}$, vale \textbf{a.a.s.} que:
       \begin{enumerate}
         \setlength{\itemsep}{1pt}
-        \item Todo $A\in\mathcal{F}$ satisfaz $|A_p| > (1-\delta)p|A|$;
-        \item No jogo auxiliar $(a:1)$ sobre $(X_p,\mathcal{F}_p)$ (bloqueador come\c{c}a), o bloqueador vence para todo $a \le (1-\delta)pB$.
+        \item Todo $A\in\mathcal{F}_n$ satisfaz $|A_p| > (1-\delta)p|A|$;
+        \item No jogo auxiliar $(a:1)$ sobre $(X_{n,p},\mathcal{F}_{n,p})$ (bloqueador começa), o bloqueador vence para todo $a \in \mathbb{N}$ com $a \le B'$.
       \end{enumerate}
     \end{thmbox}
   }
 \end{frame}
 
+% FALA: (Apresentador 2 — PERGUNTA ESTRATEGICA) Comecamos a prova pelo evento
+% ruim E: existir algum A que encolhe demais. Para um A fixo, Chernoff controla
+% a cauda inferior por exp(-delta^2 p |A| / 2). Agora uma pergunta estrategica
+% para a plateia: por que em (H3) exigimos 4 ln 2 no numerador — gerando o
+% expoente DOBRADO 2^{-2|A|/B} — em vez de apenas 2 ln 2, que ja daria 2^{-|A|/B}?
+% (Pausa.) Porque (H1) so garante que a soma de 2^{-|A|/B} e menor que 1, e
+% precisamos que ela va a ZERO! O segundo fator 2^{-|A|/B} e o combustivel que
+% faz a soma colapsar no proximo slide!
 % ============================================================================
-% FRAME 11: PROVA DO TEOREMA 5 - PARTE 1 (DIAGRAMA 7)
+% FRAME 11: PROVA DO TEOREMA 5 - PARTE 1
 % ============================================================================
-\begin{frame}{Prova do Teorema 5 --- Parte 1}{Cota local por Chernoff e convers\~ao da exponencial}
+\begin{frame}{Prova do Teorema 5 --- Parte 1}{Cota local por Chernoff e conversão da exponencial}
   \begin{columns}[c, onlytextwidth]
-    \begin{column}{0.55\textwidth}
-      \small
-      \textbf{\color{Primary}Evento ruim:}
-      \[
-        \mathcal{E} := \{\exists A\in\mathcal{F} : |A_p| \le (1-\delta)p|A|\}.
-      \]
-
-      \vspace{0.08cm}
-      \onslide<2->{%
-        \textbf{\color{Primary}Passo 1 (Chernoff multiplicativo):} para $A$ fixo, $|A_p| \sim \Bin(|A|,p)$ com $\mu_A = p|A|$:
+    \begin{column}{0.48\textwidth}
+      \stepcard{1}{1}{Primary}{Evento ruim:}{%
         \[
-          \Pr\!\big(|A_p| \le (1-\delta)p|A|\big) \le \exp\!\left(-\frac{\delta^2 p|A|}{2}\right).
+          \mathcal{E} := \bigl\{\exists A\in\mathcal{F}_n : |A_p| \le (1-\delta)p|A|\bigr\}.
         \]
       }
 
-      \vspace{0.08cm}
-      \onslide<3->{%
-        \textbf{\color{Primary}Passo 2 (Convers\~ao via H3):} como $p > \frac{4\ln 2}{\delta^2 B}$, temos $\frac{\delta^2 p}{2} > \frac{2\ln 2}{B}$. Logo:
+      \stepcard{2}{2}{BreakerCol}{Passo 1 (Chernoff local):}{%
+        Para $A$ fixo, $|A_p| \sim \Bin(|A|,p)$ com $\mu_A = p|A|$:
+        \[
+          \Pr\!\big(|A_p| \le (1-\delta)\mu_A\big) \le \exp\!\left(-\frac{\delta^2 p|A|}{2}\right).
+        \]
+      }
+
+      \stepcard{3}{3}{MakerCol}{Passo 2 (Base $2$ via H3):}{%
+        Como $p > \frac{4\ln 2}{\delta^2 B}$, temos $\frac{\delta^2 p}{2} > \frac{2\ln 2}{B}$. Logo:
         \[
           \exp\!\left(-\frac{\delta^2 p|A|}{2}\right)
           \le \exp\!\left(-\frac{2\ln 2}{B}|A|\right)
-          = \textcolor{MakerCol}{\mathbf{2^{-2|A|/B}}}.
+          = \mathbf{2^{-2|A|/B}}.
         \]
       }
     \end{column}
 
-    \begin{column}{0.43\textwidth}
+    \begin{column}{0.49\textwidth}
       \centering
-      \fitbox{\linewidth}{4.5cm}{%
-        \begin{tikzpicture}[scale=0.9]
+      \fitbox{\linewidth}{5.2cm}{%
+        \begin{tikzpicture}[scale=1.02]
           % Eixos
-          \draw[myarrow=TextDark] (0,0) -- (6.2,0) node[right, font=\scriptsize] {$|A_p|$};
-          \draw[myarrow=TextDark] (0,0) -- (0,3.5) node[above, font=\scriptsize] {Prob.};
+          \draw[myarrow=TextDark, line width=1pt] (0,0) -- (6.8,0) node[right, font=\footnotesize\bfseries] {$|A_p|$};
+          \draw[myarrow=TextDark, line width=1pt] (0,0) -- (0,3.85) node[above, font=\footnotesize\bfseries] {Prob.};
 
-          % Cauda ruim sombreada
-          \fill[BreakerCol!28, visible on=<2->]
-            (0.4,0) -- plot[domain=0.4:2.35, samples=40] (\x, {3.0*exp(-(((\x-3.7)*(\x-3.7))/1.15))}) -- (2.35,0) -- cycle;
+          % Cauda ruim sombreada (aparece no clique 2)
+          \fill[BreakerCol!26, visible on=<2->]
+            (0.45,0) -- plot[domain=0.45:2.55, samples=30] (\x, {3.1*exp(-(((\x-4.05)*(\x-4.05))/1.35))}) -- (2.55,0) -- cycle;
 
           % Curva da distribuicao
-          \draw[Primary, line width=1.4pt]
-            plot[domain=0.4:5.9, samples=70] (\x, {3.0*exp(-(((\x-3.7)*(\x-3.7))/1.15))});
+          \draw[Primary, line width=1.6pt]
+            plot[domain=0.45:6.45, samples=80] (\x, {3.1*exp(-(((\x-4.05)*(\x-4.05))/1.35))});
 
-          % Media mu = p|A|
-          \draw[Primary, dashed, thick] (3.7, 0) -- (3.7, 3.2);
-          \node[below, font=\scriptsize\bfseries, text=Primary] at (3.7, 0) {$\mu = p|A|$};
+          % Media mu = p|A| e ponto no pico
+          \draw[Primary, dashed, thick] (4.05, 0) -- (4.05, 3.1);
+          \fill[Primary] (4.05, 3.1) circle (2.3pt);
+          \node[below, font=\footnotesize\bfseries, text=Primary] at (4.05, -0.08) {$\mu_A = p|A|$};
 
-          % Limiar (1-delta)p|A|
-          \draw[BreakerCol, thick, visible on=<2->] (2.35, 0) -- (2.35, 1.45);
-          \node[below, font=\scriptsize\bfseries, text=BreakerCol, visible on=<2->] at (2.1, -0.02) {$(1-\delta)\mu$};
+          % Limiar (1-delta)mu (aparece no clique 2)
+          \draw[BreakerCol, line width=1.3pt, visible on=<2->] (2.55, 0) -- (2.55, 1.85);
+          \node[below, font=\footnotesize\bfseries, text=BreakerCol, visible on=<2->] at (2.25, -0.08) {$(1-\delta)\mu_A$};
 
-          % Rotulo da cauda
-          \node[flowbox=BreakerCol, visible on=<2->, align=center] (tail) at (1.5, 2.65)
-            {Cauda ruim:\\$\le e^{-\delta^2 p|A|/2}$};
-          \draw[myarrow=BreakerCol, visible on=<2->] (tail.south) -- (1.65, 0.55);
+          % Rotulo da cauda ruim
+          \node[flowbox=BreakerCol, visible on=<2->, align=center] (tail) at (1.35, 3.1)
+            {\textbf{Cauda ruim}\\$\le e^{-\delta^2 p|A|/2}$};
+          \draw[myarrow=BreakerCol, visible on=<2->] (tail.south) -- (1.75, 0.55);
 
-          % Fator de conversao
-          \node[pill=MakerCol, visible on=<3->] at (4.7, 2.75) {$\le 2^{-2|A|/B}$};
+          % Etiqueta de conversao (aparece no clique 3)
+          \node[pill=MakerCol, visible on=<3->] (conv) at (5.55, 3.1) {$\le 2^{-2|A|/B}$};
+          \draw[myarrow=MakerCol, dashed, visible on=<3->] (tail.east) -- (conv.west)
+            node[midway, above, font=\scriptsize\bfseries, text=MakerCol] {(H3)};
         \end{tikzpicture}%
       }
-      \par\vspace{0.08cm}
-      {\scriptsize\color{MutedCol} O fator $2$ no expoente $2^{-2|A|/B}$ cria a folga para a uni\~ao.}
+      \par\vspace{0.1cm}
+      \onslide<3->{%
+        {\scriptsize\color{MutedCol} O fator $2$ no expoente $2^{-2|A|/B}$ cria a folga exata para o princípio da união.}
+      }
     \end{column}
   \end{columns}
 \end{frame}
 
+% FALA: (Apresentador 2) Agora vemos a magica acontecer na cadeia colorida:
+% aplicamos o principio da uniao, trocamos pela base 2 usando (H3) e fatoramos
+% 2^{-2|A|/B} em 2^{-|A|/B} * 2^{-|A|/B}. Retiramos o menor expoente m_n para
+% fora da soma; por (H1) a soma restante e menor que 1, e por (H2) 2^{-m_n} -> 0!
+% Assim o evento bom E^c ocorre a.a.s. No Passo 4 (Ato II), condicionamos em E^c:
+% como |A_p|/a >= |A_p|/B' > |A|/B, a monotonicidade de 2^{-x} transfere a soma
+% < 1 diretamente para (X_{n,p}, F_{n,p}), acionando Beck. (Nota tecnica: caso o
+% construtor comecasse e Beck exigisse soma < 1/2, bastaria trocar delta por um
+% delta' > delta em B', ganhando o fator extra 2^{-((delta'-delta)/(1-delta')) m_n} -> 0.)
 % ============================================================================
-% FRAME 12: PROVA DO TEOREMA 5 - PARTE 2 (DIAGRAMA 8 - ANATOMIA COLORIDA)
+% FRAME 12: PROVA DO TEOREMA 5 - PARTE 2 (UNIAO + TRANSFERENCIA PARA BECK)
 % ============================================================================
-\begin{frame}{Prova do Teorema 5 --- Parte 2}{Princ\'ipio da uni\~ao, fatora\c{c}\~ao e fechamento via Beck}
-  {\small\textbf{\color{Primary}Passo 3 (Princ\'ipio da uni\~ao e fatora\c{c}\~ao):}}
-  \par\vspace{0.05cm}
-
+\begin{frame}{Prova do Teorema 5 --- Parte 2}{Passo 3 (União + Fatoração) e Passo 4 (Transferência para Beck)}
   \centering
-  \fitbox{0.96\linewidth}{2.45cm}{%
-    \begin{tikzpicture}
-      % Cadeia de desigualdades
-      \node[font=\normalsize] (eq0) at (0,0) {$\Pr(\mathcal{E})$};
-      \node[font=\normalsize, right=0.16cm of eq0] (eq1) {$\le \displaystyle\sum_{A\in\mathcal{F}} e^{-\delta^2 p|A|/2}$};
-      \node[font=\normalsize, right=0.16cm of eq1, text=BreakerCol, visible on=<2->] (eq2) {$\le \displaystyle\sum_{A\in\mathcal{F}} 2^{-2|A|/B}$};
-      \node[font=\normalsize, right=0.16cm of eq2, visible on=<3->] (eq3) {$\le \textcolor{AccentCol}{\mathbf{2^{-m_n}}} \displaystyle\sum_{A\in\mathcal{F}} \textcolor{MakerCol}{\mathbf{2^{-|A|/B}}}$};
-      \node[font=\normalsize, right=0.16cm of eq3, visible on=<4->] (eq4) {$< \textcolor{AccentCol}{\mathbf{2^{-m_n}}} \longrightarrow 0.$};
+  \vspace{0.02cm}
+  \fitbox{0.98\linewidth}{2.05cm}{%
+    \begin{tikzpicture}[node distance=0.45cm]
+      \node[flowbox=Primary, minimum width=3.25cm, minimum height=1.55cm] (u1) {%
+        {\bfseries\color{Primary} União + Chernoff}\\[3pt]
+        $\displaystyle \Pr(\mathcal{E}) \le \sum_{A\in\mathcal{F}_n} e^{-\delta^2 p|A|/2}$
+      };
+      \node[flowbox=BreakerCol, right=of u1, minimum width=2.85cm, minimum height=1.55cm, visible on=<2->] (u2) {%
+        {\bfseries\color{BreakerCol} Via (H3)}\\[3pt]
+        $\displaystyle \le \sum_{A\in\mathcal{F}_n} 2^{-2|A|/B}$
+      };
+      \node[flowbox=AccentCol, right=of u2, minimum width=3.55cm, minimum height=1.55cm, visible on=<3->] (u3) {%
+        {\bfseries\color{AccentCol} Fatoração ($m_n = \min \frac{|A|}{B}$)}\\[3pt]
+        $\displaystyle \le 2^{-m_n}\!\sum_{A\in\mathcal{F}_n} 2^{-|A|/B}$
+      };
+      \node[flowbox=MakerCol, right=of u3, minimum width=2.85cm, minimum height=1.55cm, visible on=<4->] (u4) {%
+        {\bfseries\color{MakerCol} (H1) + (H2)}\\[3pt]
+        $\displaystyle < 2^{-m_n} \longrightarrow 0$
+      };
 
-      % Anotacoes coloridas das 3 hipoteses (compactas)
-      \node[flowbox=BreakerCol, above=0.45cm of eq2, visible on=<2->] (h3)
-        {\textbf{(H3)} $p > \frac{4\ln 2}{\delta^2 B}$};
-      \draw[myarrow=BreakerCol, visible on=<2->] (h3.south) -- ([yshift=2pt]eq2.north);
-
-      \node[flowbox=MakerCol, below=0.48cm of eq3, xshift=0.5cm, visible on=<4->] (h1)
-        {\textbf{(H1)} $\sum_{A\in\mathcal{F}} 2^{-|A|/B} < 1$};
-      \draw[myarrow=MakerCol, visible on=<4->] (h1.north) -- ([xshift=0.5cm, yshift=-2pt]eq3.south);
-
-      \node[flowbox=AccentCol, above=0.45cm of eq4, visible on=<4->] (h2)
-        {\textbf{(H2)} $m_n = \min_A \frac{|A|}{B} \to \infty$};
-      \draw[myarrow=AccentCol, visible on=<4->] (h2.south) -- ([yshift=2pt]eq4.north);
+      \draw[myarrow=Primary, visible on=<2->] (u1) -- (u2);
+      \draw[myarrow=BreakerCol, visible on=<3->] (u2) -- (u3);
+      \draw[myarrow=MakerCol, visible on=<4->] (u3) -- (u4);
     \end{tikzpicture}%
   }
 
-  \vspace{0.1cm}
+  \vspace{0.08cm}
+  \onslide<4->{%
+    {\footnotesize\color{Primary}\bfseries Conclusão do Ato I:}
+    {\footnotesize $\Pr(\mathcal{E}) \to 0 \;\Longrightarrow\; \mathcal{E}^c$ ocorre \textbf{a.a.s.}, isto é, $|A_p| > (1-\delta)p|A|$ para todo $A\in\mathcal{F}_n$.}
+  }
+
+  \vspace{0.10cm}
   \onslide<5->{%
-    \begin{thmbox}{Passo 4 (Transfer\^encia determin\'istica via Beck)}
-      Em $\mathcal{E}^c$ (\textbf{a.a.s.}), tome $B' := (1-\delta)pB$. Para todo $a \le B'$ e todo $A\in\mathcal{F}$:
+    \begin{thmbox}{Passo 4 --- Ato II: Transferência Determinística para o Critério de Beck}
+      \footnotesize
+      Condicione em $\mathcal{E}^c$ e tome $B' := (1-\delta)pB$. Para todo $a \in \mathbb{N}$ com $a \le B'$ e todo $A \in \mathcal{F}_n$:
       \[
-        \frac{|A_p|}{a} \ge \frac{|A_p|}{B'} > \frac{(1-\delta)p|A|}{(1-\delta)pB} = \frac{|A|}{B}
-        \;\;\Longrightarrow\;\;
-        \sum_{A_p\in\mathcal{F}_p} 2^{-|A_p|/a} < \sum_{A\in\mathcal{F}} 2^{-|A|/B} < 1.
+        \frac{|A_p|}{a} \;\ge\; \frac{|A_p|}{B'} \;>\; \frac{(1-\delta)p|A|}{(1-\delta)pB} \;=\; \frac{|A|}{B}.
       \]
-      Pelo crit\'erio de Beck (bloqueador come\c{c}a), o bloqueador vence em $(X_p,\mathcal{F}_p)$. \hfill $\blacksquare$
+      Como $x \mapsto 2^{-x}$ é decrescente, somando sobre $\mathcal{F}_{n,p}$ e aplicando \textbf{(H1)}:
+      \[
+        \sum_{A_p\in\mathcal{F}_{n,p}} 2^{-|A_p|/a} \;<\; \sum_{A\in\mathcal{F}_n} 2^{-|A|/B} \;<\; 1
+        \;\;\Longrightarrow\;\; \text{\textbf{bloqueador vence em} } (X_{n,p},\mathcal{F}_{n,p}). \qquad \blacksquare
+      \]
     \end{thmbox}
-    \vspace{1pt}
-    {\scriptsize\color{MutedCol} \textbf{Nota:} se o construtor come\c{c}asse, tomar $a \le (1-\delta')pB$ ($\delta' > \delta$) gera fator $2^{-\frac{\delta'-\delta}{1-\delta'}m_n} \to 0 < 1/2$.}
   }
 \end{frame}
 
+% FALA: (Apresentador 2) Agora basta encaixar os cortes de K_n no Teorema 5 —
+% um encaixe de tres linhas! (H1) vem pronto do Bloco 1; em (H2), o menor corte
+% isola um unico vertice e tem tamanho n-1, dando m_n = Theta(ln n) -> infinito.
+% E olhem para (H3): aquele fator ln 2 que guardamos no Frame 7 aparece no
+% numerador e no denominador e se CANCELA exatamente! Alem disso, note que a
+% constante C = 4 / (delta^2 (1-epsilon)) e estritamente maior que 4 > 1, o que
+% ja coloca o proprio grafo aleatorio G(n,p) acima do limiar classico ln n / n
+% de conectividade de Erdos-Renyi. Resultado: Teorema 9, vitoria de Maker a.a.s.!
 % ============================================================================
-% FRAME 13: APLICACAO AOS CORTES - TEOREMA 9
+% FRAME 13: APLICACAO AOS CORTES DE G(n,p) — TEOREMA 9
 % ============================================================================
-\begin{frame}{Aplica\c{c}\~ao aos Cortes de $G(n,p)$ --- Teorema 9}{Encaixe direto das tr\^es hip\'oteses do Teorema 5}
-  \small
-  Tome $X = E(K_n)$, $\mathcal{F} = \mathcal{C}$ e $B := (1-\epsilon)\frac{n}{\log_2 n} = (1-\epsilon)\ln 2 \cdot \frac{n}{\ln n}$.
+\begin{frame}{Aplicação aos Cortes de $G(n,p)$ --- Teorema 9}{Encaixe direto das hipóteses do Teorema 5 na base $\ln n$}
+  \rolebadge[MakerCol]{Maker da conectividade = Cut-Breaker}
 
-  \vspace{0.08cm}
+  \small
+  Tome $X_n = E(K_n)$, $\mathcal{F}_n = \mathcal{C}$ e $B := (1-\epsilon)\ln 2 \cdot \dfrac{n}{\ln n}$.
+
+  \vspace{0.05cm}
   \begin{enumerate}[<+->]
-    \setlength{\itemsep}{2.5pt}
-    \item \textbf{Soma de potencial (H1):} pelo crit\'erio de Beck em $K_n$, $\sum_{A\in\mathcal{C}} 2^{-|A|/B} < 1$ para $n$ grande.
-    \item \textbf{Tamanho m\'inimo relativo (H2):} o menor corte isola $1$ v\'ertice ($|A| = n-1$), logo:
+    \setlength{\itemsep}{2pt}
+    \item \textbf{Soma de potencial (H1):} pelo Bloco 1 (Beck em $K_n$), $\sum_{A\in\mathcal{C}} 2^{-|A|/B} < 1$ para $n$ grande.
+    \item \textbf{Tamanho mínimo relativo (H2):} o menor corte isola $1$ vértice ($|A| = n-1$), logo:
       \[
-        m_n = \min_{A\in\mathcal{C}} \frac{|A|}{B} = \frac{n-1}{(1-\epsilon)n/\log_2 n} = \frac{1 - 1/n}{1-\epsilon}\log_2 n \longrightarrow \infty.
+        m_n = \min_{A\in\mathcal{C}} \frac{|A|}{B} = \frac{n-1}{(1-\epsilon)\ln 2 \cdot (n/\ln n)} = \frac{1 - 1/n}{(1-\epsilon)\ln 2}\ln n \longrightarrow \infty.
       \]
-    \item \textbf{Limiar probabil\'istico (H3):} fixado $\delta\in(0,1)$, a exig\^encia sobre $p$ produz automaticamente:
+    \item \textbf{Limiar probabilístico (H3):} fixado $\delta\in(0,1)$, os fatores \textcolor{AccentCol}{\bfseries$\ln 2$} se cancelam exatamente:
       \[
-        p > \frac{4\ln 2}{\delta^2 B} = \frac{4}{\delta^2(1-\epsilon)} \cdot \frac{\ln n}{n} =: C\frac{\ln n}{n}.
+        p > \frac{4\,\textcolor{AccentCol}{\mathbf{\ln 2}}}{\delta^2 B}
+        = \frac{4\,\textcolor{AccentCol}{\mathbf{\ln 2}}}{\delta^2(1-\epsilon)\,\textcolor{AccentCol}{\mathbf{\ln 2}}\cdot (n/\ln n)}
+        = \frac{4}{\delta^2(1-\epsilon)} \cdot \frac{\ln n}{n} =: C\frac{\ln n}{n}.
       \]
   \end{enumerate}
 
-  \vspace{0.06cm}
+  \vspace{0.04cm}
   \onslide<4->{%
-    \begin{thmbox}{Teorema 9 (Stojakovi\'c--Szab\'o, 2005 --- Vit\'oria de Maker)}
-      Existem $C, c > 0$ tais que, se $p > C\frac{\ln n}{n}$ e $b \le (1-\delta)pB =: c\frac{pn}{\ln n}$, ent\~ao \textbf{Maker} vence a conectividade $(1:b)$ em $E(G(n,p))$ \textbf{a.a.s.}
+    \begin{thmbox}{Teorema 9 (Stojakovi\'c--Szab\'o, 2005 --- Vitória de Maker)}
+      \footnotesize
+      Existem $C, c > 0$ tais que, se $p > C\frac{\ln n}{n}$ e $b \le B' = (1-\delta)pB =: c\frac{pn}{\ln n}$, então \textbf{Maker} vence a conectividade $(1:b)$ em $E(G(n,p))$ \textbf{a.a.s.}
     \end{thmbox}
   }
 \end{frame}
 
 % ============================================================================
-% FRAME 14: RESUMO VISUAL DA PROVA (DIAGRAMA 9) E PONTE PARA O BOX GAME
+% ATO III (BLOCO 3 — APRESENTADOR 3): A BARREIRA LOCAL E A CONFIRMACAO DA
+% ESCALA (FRAMES 14 A 17)
 % ============================================================================
-\begin{frame}{Resumo Visual: Teorema 5 $\Longrightarrow$ Teorema 9}{Da estrutura determin\'istica \`a vit\'oria de Maker em $G(n,p)$}
+
+% FALA: (Apresentador 2 -> PASSAGEM DE BASTAO PARA APRESENTADOR 3)
+% Resumindo o Bloco 2: com potencial global sobre todos os cortes e Chernoff,
+% cravamos a metade inferior do Enigma — Maker conecta G(n,p) ate b <= c pn/ln n.
+% Mas fica a pergunta dramatica: esse ln n no denominador e apenas uma limitacao
+% do metodo do potencial global que celebramos no Seminario 1, ou Breaker
+% realmente vence logo acima dessa escala? Para responder, passo o bastao ao
+% Apresentador 3, cumprindo a segunda promessa do Seminario 1: os Box Games!
+% ============================================================================
+% FRAME 14: RESUMO VISUAL DA PROVA E PONTE PARA O BOX GAME
+% ============================================================================
+\begin{frame}{Resumo Visual: Teorema 5 $\Longrightarrow$ Teorema 9}{Da estrutura determinística à vitória de Maker em $G(n,p)$}
   \centering
   \vspace{0.05cm}
-  \fitbox{0.97\linewidth}{2.5cm}{%
+  \fitbox{0.97\linewidth}{2.45cm}{%
     \begin{tikzpicture}[node distance=0.8cm]
-      \node[flowbox=Primary, minimum width=3.8cm, minimum height=2.0cm] (b1) {%
+      \node[flowbox=Primary, minimum width=3.9cm, minimum height=2.05cm] (b1) {%
         {\bfseries\color{Primary} Cortes em $K_n$ (Beck)}\\[3pt]
-        $B = (1-\epsilon)\frac{n}{\log_2 n}$\\[2pt]
+        $B = (1-\epsilon)\ln 2\cdot\frac{n}{\ln n}$\\[2pt]
         $\sum_{A\in\mathcal{C}} 2^{-|A|/B} < 1$\\[2pt]
         $m_n = \Theta(\ln n) \to \infty$
       };
 
-      \node[flowbox=AccentCol, right=of b1, minimum width=4.0cm, minimum height=2.0cm, visible on=<2->] (b2) {%
+      \node[flowbox=AccentCol, right=of b1, minimum width=4.0cm, minimum height=2.05cm, visible on=<2->] (b2) {%
         {\bfseries\color{AccentCol} Teorema 5 em $G(n,p)$}\\[3pt]
         $p > \frac{4\ln 2}{\delta^2 B} = C\frac{\ln n}{n}$\\[2pt]
-        Chernoff + Uni\~ao $\Rightarrow$ a.a.s.\\[2pt]
+        Chernoff + União $\Rightarrow$ a.a.s.\\[2pt]
         $|A_p| > (1-\delta)p|A|\;\;\forall A\in\mathcal{C}$
       };
 
-      \node[flowbox=MakerCol, right=of b2, minimum width=3.8cm, minimum height=2.0cm, visible on=<3->] (b3) {%
-        {\bfseries\color{MakerCol} Teorema 9 (Conclus\~ao)}\\[3pt]
+      \node[flowbox=MakerCol, right=of b2, minimum width=3.9cm, minimum height=2.05cm, visible on=<3->] (b3) {%
+        {\bfseries\color{MakerCol} Teorema 9 (Conclusão)}\\[3pt]
         Bloquear $\mathcal{C}_p \iff$ conectar\\[2pt]
         Beck com $B'=(1-\delta)pB$\\[2pt]
-        \textbf{Maker vence:} $b \le c\frac{pn}{\ln n}$
+        \textbf{Maker vence:} $b \le B' = c\frac{pn}{\ln n}$
       };
 
       \draw[myarrow=Primary, visible on=<2->] (b1) -- (b2);
@@ -890,35 +1142,42 @@
     \end{tikzpicture}%
   }
 
-  \vspace{0.3cm}
+  \vspace{0.22cm}
   \onslide<4->{%
-    \begin{warnbox}{Pr\'oxima Pergunta: O Fator $\ln n$ \'e uma Barreira Real?}
-      Provamos rigorosamente que Maker conecta $G(n,p)$ at\'e $b \le c\frac{pn}{\ln n}$.
+    \begin{warnbox}{Salto 3: O Fator $\ln n$ é Artefato do Potencial ou Barreira Real?}
+      \small
+      Provamos rigorosamente que Maker conecta $G(n,p)$ até $b \le c\frac{pn}{\ln n}$.
       \par\smallskip
-      \textbf{Quest\~ao:} o fator $\ln n$ no denominador \'e apenas uma limita\c{c}\~ao do m\'etodo do potencial, ou \textbf{Breaker realmente vence} logo acima dessa escala?
+      \textbf{Questão:} o método global (celebrado no Seminário 1) está perdendo um fator $\ln n$, ou uma \textbf{estratégia local via \emph{Box Games}} garante a vitória de Breaker logo acima dessa escala?
     \end{warnbox}
   }
 \end{frame}
 
-% ============================================================================
-% BLOCO 3: O CONTRAPONTO LOCAL E SINTESE (FRAMES 15 A 20)
-% ============================================================================
-
+% FALA: (Apresentador 3) Entramos no Bloco 3 cumprindo a segunda promessa do
+% Seminario 1: os Box Games de Chvatal e Erdos (1978). Mudanca total de postura!
+% Em vez de controlar todos os cortes do grafo ao mesmo tempo, Breaker quer uma
+% vitoria puramente LOCAL: isolar um unico vertice de Maker. Para isso, modelamos
+% k conjuntos disjuntos ("caixas") de tamanho s. Reparem no selo laranja no canto:
+% agora Breaker e o BoxMaker (quer encher 1 caixa inteira) e Maker e o BoxBreaker
+% (basta marcar 1 elemento para salvar a caixa). E o criterio s <= (b-1)H_{k-1}
+% garante a vitoria de BoxMaker mesmo com BoxBreaker comecando!
 % ============================================================================
 % FRAME 15: O BOX GAME DE CHVATAL-ERDOS
 % ============================================================================
-\begin{frame}{O \emph{Box Game} de Chv\'atal--Erd\H{o}s (1978)}{Estrat\'egia local com conjuntos disjuntos}
-  \gamebar{\emph{Box Game} $(b:1)$ ($k$ caixas de tam.\ $s$)}{BoxMaker / BoxBreaker}{Completar 1 caixa}{Somas harm\^onicas $H_{k-1}$}
+\begin{frame}{O \emph{Box Game} de Chv\'atal--Erd\H{o}s (1978)}{Estratégia local com conjuntos disjuntos}
+  \rolebadge[BreakerCol]{Breaker = BoxMaker \enspace|\enspace Maker = BoxBreaker}
+
+  \gamebar{\emph{Box Game} $(b:1)$ ($k$ caixas de tam.\ $s$)}{BoxBreaker (ou BoxMaker)}{Completar 1 caixa}{Somas harmônicas $H_{k-1}$}
 
   \begin{columns}[T, onlytextwidth]
     \begin{column}{0.53\textwidth}
-      \begin{thmbox}{Crit\'erio do \emph{Box Game} (Chv\'atal--Erd\H{o}s, 1978)}
+      \begin{thmbox}{Critério do \emph{Box Game} (Chv\'atal--Erd\H{o}s, 1978)}
         \footnotesize
-        Em $k$ caixas disjuntas de tamanho $s$, BoxMaker ($b$/turno) vence BoxBreaker ($1$/turno) se:
+        Para inteiros $k \ge 2$ e $b \ge 2$, em $k$ caixas disjuntas de tamanho $s$, \textbf{BoxMaker} ($b$/turno) vence \textbf{BoxBreaker} ($1$/turno) — \textbf{mesmo com BoxBreaker começando} — se:
         \[
           s \le (b-1) H_{k-1},
         \]
-        onde $H_t = \sum_{i=1}^{t} \frac{1}{i} = \ln t + \gamma + o(1)$.
+        onde $H_{k-1} = \sum_{i=1}^{k-1} \frac{1}{i} = \ln(k-1) + \gamma + o(1)$.
       \end{thmbox}
 
       \vspace{0.04cm}
@@ -933,12 +1192,12 @@
 
     \begin{column}{0.44\textwidth}
       \onslide<2->{%
-        \begin{warnbox}{Cuidado de Leitura (Pap\'eis)}
+        \begin{warnbox}{Cuidado de Leitura (Papéis)}
           \footnotesize
           \begin{itemize}
             \setlength{\itemsep}{2pt}
-            \item O artigo de 1978 adota \textbf{Breaker} como primeiro jogador na conectividade.
-            \item Na redu\c{c}\~ao ao \emph{Box Game}, os pap\'eis se traduzem assim:
+            \item O artigo de 1978 adota \textbf{Breaker} como primeiro jogador na conectividade (mas o critério acima já cobre BoxBreaker abrindo).
+            \item Na redução ao \emph{Box Game}, os papéis se traduzem assim:
           \end{itemize}
           \vspace{0.08cm}
           \centering
@@ -958,85 +1217,107 @@
   \end{columns}
 \end{frame}
 
+% FALA: (Apresentador 3 — PERGUNTA A PLATEIA) De onde brota exatamente o ln n?
+% Pensem comigo: se BoxMaker tem b fichas por turno e quer equilibrar k caixas
+% para que BoxBreaker nao tenha um alvo facil, quanto ele avanca em cada caixa na
+% 1a rodada? b/k! Quando BoxBreaker elimina uma caixa, sobram k-1, entao o avanco
+% sobe para b/(k-1), depois b/(k-2), e assim por diante. Essa heuristica continua
+% soma b ln k; na prova formal, como os lances sao inteiros, o arredondamento
+% custa no maximo 1 lance por rodada, transformando b em (b-1)H_{k-1}. E para
+% aplicar isso em K_n, ha um detalhe obrigatorio no Estagio 1: nao basta separar
+% k vertices intocados por Maker — Breaker precisa tambem ocupar TODAS as arestas
+% internas entre eles, garantindo que as estrelas restantes sejam disjuntas!
 % ============================================================================
-% FRAME 16: SOMAS HARMONICAS E ISOLAMENTO EM Kn (DIAGRAMA 10)
+% FRAME 16: ORIGEM DO ln n E ISOLAMENTO EM Kn
 % ============================================================================
-\begin{frame}{Origem do $\ln n$ e Isolamento em $K_n$}{Por que a soma harm\^onica aparece naturalmente}
-  \begin{columns}[c, onlytextwidth]
-    \begin{column}{0.48\textwidth}
-      \begin{keybox}{Intui\c{c}\~ao de $H_{k-1} \approx \ln k$}
-        \begin{itemize}[<+->]
-          \setlength{\itemsep}{2pt}
-          \item Com $k$ caixas vivas, BoxMaker equilibra seus $b$ lances: avan\c{c}a $\approx \frac{b}{k}$ por caixa.
-          \item BoxBreaker elimina $1$ caixa $\Rightarrow$ ritmo sobe para $\frac{b}{k-1}, \frac{b}{k-2}, \dots$
-          \item Acumulado na \'ultima caixa:
-            \[
-              b\!\left(\frac{1}{k} + \frac{1}{k-1} + \dots + \frac{1}{2}\right) \approx b\ln k.
-            \]
-        \end{itemize}
-      \end{keybox}
+\begin{frame}{Origem do $\ln n$ e Isolamento em $K_n$}{Por que a soma harmônica aparece naturalmente (heurística vs.\ prova)}
+  \rolebadge[BreakerCol]{Breaker = BoxMaker}
 
-      \vspace{0.08cm}
-      \onslide<4->{%
-        \small
-        \textbf{\color{Primary}Isolamento em 2 est\'agios ($K_n$):}
-        \begin{enumerate}
-          \setlength{\itemsep}{1pt}
-          \item Separar $k$ v\'ertices intocados por Maker.
-          \item Jogar \emph{Box Game} em suas estrelas disjuntas.
-        \end{enumerate}
+  \begin{columns}[c, onlytextwidth]
+    \begin{column}{0.50\textwidth}
+      \stepcard{1}{1}{Primary}{1. Equilíbrio inicial ($k$ caixas):}{%
+        BoxMaker espalha seus $b$ lances uniformemente $\Rightarrow$ avanço $\approx \frac{b}{k}$ por caixa.
+      }
+
+      \stepcard{2}{2}{BreakerCol}{2. Aceleração por eliminações:}{%
+        BoxBreaker elimina $1$ caixa/turno $\Rightarrow$ ritmo sobe para $\frac{b}{k-1}, \frac{b}{k-2}, \dots, \frac{b}{2}$.
+      }
+
+      \stepcard{3}{3}{AccentCol}{3. Soma harmônica (heurística vs.\ prova):}{%
+        \emph{Heurística contínua:} acumulam-se $b\bigl(\frac{1}{k}+\dots+\frac{1}{2}\bigr) \approx b\ln k$.\\[-1pt]
+        {\scriptsize\color{MutedCol}\emph{Prova formal:} arredondamento inteiro custa $\le 1$ lance/rodada $\Rightarrow$ $(b-1)H_{k-1}$.}
+      }
+
+      \stepcard{4}{4}{MakerCol}{4. Isolamento em 2 estágios ($K_n$):}{%
+        (i) Separar $k$ vértices intocados por Maker \textbf{e ocupar todas as arestas internas entre eles}; (ii) jogar \emph{Box Game} em suas estrelas disjuntas.
       }
     \end{column}
 
-    \begin{column}{0.49\textwidth}
+    \begin{column}{0.47\textwidth}
       \centering
-      \fitbox{\linewidth}{5.4cm}{%
+      \fitbox{\linewidth}{5.3cm}{%
         \begin{tikzpicture}
-          % Parte superior: k caixas disjuntas
-          \node[font=\scriptsize\bfseries, text=Primary] at (2.8, 4.35) {Din\^amica em $k$ caixas disjuntas};
+          % Parte superior: k caixas disjuntas (esmaece no clique 3)
+          \begin{scope}[dim on=<3>]
+            \node[font=\scriptsize\bfseries, text=Primary] at (2.8, 4.4) {Dinâmica em $k$ caixas disjuntas};
 
-          % Caixa 1 (eliminada por BoxBreaker)
-          \draw[thick, MutedCol, fill=BgLight, rounded corners=2pt] (0.2, 2.85) rectangle (1.15, 4.0);
-          \fill[BreakerCol!75] (0.25, 2.9) rectangle (1.1, 3.18);
-          \draw[MakerCol, line width=1.6pt] (0.15, 2.8) -- (1.2, 4.05) (0.15, 4.05) -- (1.2, 2.8);
-          \node[font=\tiny\bfseries, text=MakerCol] at (0.68, 2.6) {Eliminada};
+            % Caixa 1 (eliminada no clique 2)
+            \draw[thick, MutedCol, fill=BgLight, rounded corners=2pt] (0.2, 2.9) rectangle (1.15, 4.05);
+            \fill[BreakerCol!75] (0.25, 2.95) rectangle (1.1, 3.22);
+            \draw[MakerCol, line width=1.6pt, visible on=<2->] (0.15, 2.85) -- (1.2, 4.1) (0.15, 4.1) -- (1.2, 2.85);
+            \node[font=\tiny\bfseries, text=Primary, visible on=<1>] at (0.68, 2.65) {Caixa 1};
+            \node[font=\tiny\bfseries, text=MakerCol, visible on=<2->] at (0.68, 2.65) {Eliminada};
 
-          % Caixa 2 (viva)
-          \draw[thick, Primary, fill=white, rounded corners=2pt] (1.5, 2.85) rectangle (2.45, 4.0);
-          \fill[BreakerCol!75] (1.55, 2.9) rectangle (2.4, 3.35);
-          \node[font=\tiny\bfseries, text=Primary] at (1.98, 2.6) {Caixa 2};
+            % Caixa 2 (viva)
+            \draw[thick, Primary, fill=white, rounded corners=2pt] (1.5, 2.9) rectangle (2.45, 4.05);
+            \fill[BreakerCol!75] (1.55, 2.95) rectangle (2.4, 3.22);
+            \fill[BreakerCol!75, visible on=<2->] (1.55, 3.22) rectangle (2.4, 3.42);
+            \node[font=\tiny\bfseries, text=Primary] at (1.98, 2.65) {Caixa 2};
 
-          % Caixa 3 (viva)
-          \draw[thick, Primary, fill=white, rounded corners=2pt] (2.8, 2.85) rectangle (3.75, 4.0);
-          \fill[BreakerCol!75] (2.85, 2.9) rectangle (3.7, 3.55);
-          \node[font=\tiny\bfseries, text=Primary] at (3.28, 2.6) {Caixa 3};
+            % Caixa 3 (viva)
+            \draw[thick, Primary, fill=white, rounded corners=2pt] (2.8, 2.9) rectangle (3.75, 4.05);
+            \fill[BreakerCol!75] (2.85, 2.95) rectangle (3.7, 3.22);
+            \fill[BreakerCol!75, visible on=<2->] (2.85, 3.22) rectangle (3.7, 3.60);
+            \node[font=\tiny\bfseries, text=Primary] at (3.28, 2.65) {Caixa 3};
 
-          \node[font=\small\bfseries, text=Primary] at (4.15, 3.4) {$\dots$};
+            \node[font=\small\bfseries, text=Primary] at (4.15, 3.45) {$\dots$};
 
-          % Caixa k (quase cheia)
-          \draw[thick, BreakerCol, fill=white, rounded corners=2pt] (4.5, 2.85) rectangle (5.45, 4.0);
-          \fill[BreakerCol!85] (4.55, 2.9) rectangle (5.4, 3.85);
-          \node[font=\tiny\bfseries, text=BreakerCol] at (4.98, 2.6) {Caixa $k$};
+            % Caixa k (quase cheia)
+            \draw[thick, BreakerCol, fill=white, rounded corners=2pt] (4.5, 2.9) rectangle (5.45, 4.05);
+            \fill[BreakerCol!85] (4.55, 2.95) rectangle (5.4, 3.22);
+            \fill[BreakerCol!85, visible on=<2->] (4.55, 3.22) rectangle (5.4, 3.90);
+            \node[font=\tiny\bfseries, text=BreakerCol] at (4.98, 2.65) {Caixa $k$};
+          \end{scope}
 
-          % Parte inferior: grafico de degraus da soma harmonica
-          \begin{scope}[visible on=<2->]
-            \node[font=\scriptsize\bfseries, text=Primary] at (2.8, 2.05) {Incrementos por rodada $\implies H_{k-1} \approx \ln k$};
-            \draw[myarrow=TextDark] (0.3, 0.4) -- (5.5, 0.4) node[right, font=\tiny] {rodadas};
-            \draw[myarrow=TextDark] (0.3, 0.4) -- (0.3, 1.85) node[above, font=\tiny] {avan\c{c}o};
+          % Parte inferior: grafico de degraus
+          \begin{scope}[dim on=<4>]
+            \node[font=\scriptsize\bfseries, text=Primary] at (2.8, 2.1) {Incrementos por rodada (heurística contínua)};
+            \draw[myarrow=TextDark] (0.3, 0.45) -- (5.5, 0.45) node[right, font=\tiny] {rodadas};
+            \draw[myarrow=TextDark] (0.3, 0.45) -- (0.3, 1.9) node[above, font=\tiny] {avanço};
 
-            \fill[BreakerCol!35, draw=BreakerCol] (0.6, 0.4) rectangle (1.3, 0.65);
-            \node[font=\tiny] at (0.95, 0.18) {$\frac{b}{k}$};
+            % Barra 1 (clique 1+)
+            \fill[BreakerCol!35, draw=BreakerCol] (0.6, 0.45) rectangle (1.3, 0.70);
+            \node[font=\tiny] at (0.95, 0.22) {$\frac{b}{k}$};
 
-            \fill[BreakerCol!45, draw=BreakerCol] (1.5, 0.4) rectangle (2.2, 0.78);
-            \node[font=\tiny] at (1.85, 0.18) {$\frac{b}{k-1}$};
+            % Barras 2..k-1 (clique 2+)
+            \begin{scope}[visible on=<2->]
+              \fill[BreakerCol!50, draw=BreakerCol] (1.5, 0.45) rectangle (2.2, 0.84);
+              \node[font=\tiny] at (1.85, 0.22) {$\frac{b}{k-1}$};
 
-            \fill[BreakerCol!60, draw=BreakerCol] (2.4, 0.4) rectangle (3.1, 0.96);
-            \node[font=\tiny] at (2.75, 0.18) {$\frac{b}{k-2}$};
+              \fill[BreakerCol!65, draw=BreakerCol] (2.4, 0.45) rectangle (3.1, 1.04);
+              \node[font=\tiny] at (2.75, 0.22) {$\frac{b}{k-2}$};
 
-            \node[font=\scriptsize] at (3.55, 0.78) {$\dots$};
+              \node[font=\scriptsize] at (3.55, 0.85) {$\dots$};
 
-            \fill[BreakerCol!80, draw=BreakerCol] (3.95, 0.4) rectangle (4.65, 1.65);
-            \node[font=\tiny] at (4.3, 0.18) {$\frac{b}{2}$};
+              \fill[BreakerCol!85, draw=BreakerCol] (3.95, 0.45) rectangle (4.65, 1.72);
+              \node[font=\tiny] at (4.3, 0.22) {$\frac{b}{2}$};
+            \end{scope}
+
+            % Chave da soma harmonica (clique 3+)
+            \draw[decorate, decoration={brace, amplitude=4pt, mirror}, thick, AccentCol, visible on=<3->]
+              (0.6, -0.02) -- (4.65, -0.02)
+              node[midway, below=4pt, font=\scriptsize\bfseries, text=AccentCol]
+              {Heurística $\approx b\ln k$ \;(prova: $(b-1)H_{k-1}$)};
           \end{scope}
         \end{tikzpicture}%
       }
@@ -1044,54 +1325,77 @@
   \end{columns}
 \end{frame}
 
+% FALA: (Apresentador 3) Agora levamos o isolamento para G(n,p) no Teorema 8,
+% com quatro pontos cirurgicos de rigor: (1) sob p > C ln n / n, nao podemos
+% afirmar graus em (1 +- o(1))pn (isso exigiria p = omega(ln n / n)), mas
+% Chernoff + uniao garante grau maximo Delta <= 2pn a.a.s.; (2) no Estagio 1,
+% Breaker forma um conjunto I de tamanho k = n^{\Omega(1)} sem arestas de Maker
+% e com TODAS as arestas internas de E(G[I]) ja ocupadas por Breaker (linhas
+% laranja no diagrama); (3) no Estagio 2, as estrelas de I para V\I sao
+% disjuntas, tem tamanho <= 2pn e reduzem-se ao caso uniforme por monotonicidade
+% (padding); (4) enfim, como H_{k-1} = Theta(ln n), basta b >= C' pn / ln n
+% (implicacao suficiente <=) para Breaker isolar um vertice a.a.s.!
 % ============================================================================
-% FRAME 17: ESBOCO DO TEOREMA 8 EM G(n,p) (DIAGRAMA 11)
+% FRAME 17: ESBOCO RIGOROSO DO TEOREMA 8 EM G(n,p)
 % ============================================================================
-\begin{frame}{Esbo\c{c}o do Teorema 8 em $G(n,p)$}{Concentra\c{c}\~ao de graus e redu\c{c}\~ao ao \emph{Box Game}}
+\begin{frame}{Esboço do Teorema 8 em $G(n,p)$}{Controle de graus e redução ao \emph{Box Game}}
+  \rolebadge[BreakerCol]{Breaker = BoxMaker}
+
   \begin{columns}[c, onlytextwidth]
-    \begin{column}{0.54\textwidth}
-      \begin{thmbox}{Teorema 8 (Stojakovi\'c--Szab\'o, 2005 --- Vit\'oria de Breaker)}
-        Existe $C' > 0$ tal que, se $b \ge C'\frac{pn}{\ln n}$, \textbf{Breaker} isola um v\'ertice de Maker em $E(G(n,p))$ \textbf{a.a.s.}
+    \begin{column}{0.55\textwidth}
+      \begin{thmbox}{Teorema 8 (Stojakovi\'c--Szab\'o, 2005 --- Vitória de Breaker)}
+        \footnotesize
+        Existem $C, C' > 0$ tais que, se $p > C\frac{\ln n}{n}$ e $b \ge C'\frac{pn}{\ln n}$, então \textbf{Breaker} isola um vértice de Maker em $E(G(n,p))$ \textbf{a.a.s.}
       \end{thmbox}
 
-      \vspace{0.06cm}
-      \small
+      \vspace{0.05cm}
+      \footnotesize
       \begin{enumerate}[<+->]
         \setlength{\itemsep}{2pt}
-        \item \textbf{Graus:} $d(v) \sim \Bin(n-1, p)$; por Chernoff + uni\~ao, todos ficam em $(1\pm o(1))pn$ a.a.s.
-        \item \textbf{Est\'agio 1:} Breaker obt\'em conjunto $I$ de $k = n^{\Omega(1)}$ v\'ertices sem arestas de Maker.
-        \item \textbf{Est\'agio 2:} estrelas de $I$ para $V\setminus I$ formam caixas disjuntas de tamanho $s \lesssim pn$.
-        \item \textbf{Crit\'erio:} $s \le (b-1)H_{k-1} \iff pn \lesssim b\ln n \iff b \ge C'\frac{pn}{\ln n}$.
+        \item \textbf{Graus:} $d(v) \sim \Bin(n-1, p)$; por Chernoff + união (para $C$ adequado), $\Delta(G(n,p)) \le 2pn$ \textbf{a.a.s.} {\scriptsize\color{MutedCol}($(1\pm o(1))pn$ exigiria $p=\omega(\frac{\ln n}{n})$).}
+        \item \textbf{Estágio 1:} Breaker constrói $I\subseteq V$ com $|I|=k=n^{\Omega(1)}$ tal que nenhuma aresta de Maker toca $I$ e \textbf{todas as arestas de $E(G[I])$ pertencem a Breaker}.
+        \item \textbf{Estágio 2:} as estrelas entre $I$ e $V\setminus I$ são disjuntas, contêm todas as arestas livres de $I$ e têm tamanho $\le s_{\max} \le 2pn$ (redução ao caso uniforme $s_{\max}$ por monotonicidade).
+        \item \textbf{Fechamento:} $k=n^{\Omega(1)} \Rightarrow H_{k-1}=\Theta(\ln k)=\Theta(\ln n)$, logo $2pn \le (b-1)H_{k-1} \Longleftarrow b \ge C'\frac{pn}{\ln n}$.
       \end{enumerate}
     \end{column}
 
-    \begin{column}{0.43\textwidth}
+    \begin{column}{0.42\textwidth}
       \centering
-      \fitbox{\linewidth}{4.8cm}{%
+      \fitbox{\linewidth}{4.85cm}{%
         \begin{tikzpicture}
           % Conjunto I de candidatos intocados
-          \node[vtx, fill=BreakerBg, draw=BreakerCol, text=BreakerCol] (c1) at (0.8, 3.2) {$v_1$};
-          \node[vtx, fill=BreakerBg, draw=BreakerCol, text=BreakerCol] (c2) at (0.8, 1.95) {$v_2$};
-          \node[vtx, fill=BreakerBg, draw=BreakerCol, text=BreakerCol] (c3) at (0.8, 0.7) {$v_k$};
-          \node[font=\small\bfseries, text=BreakerCol] at (0.8, 1.38) {$\vdots$};
+          \node[vtx, fill=BreakerBg, draw=BreakerCol, text=BreakerCol] (c1) at (1.05, 3.25) {$v_1$};
+          \node[vtx, fill=BreakerBg, draw=BreakerCol, text=BreakerCol] (c2) at (1.05, 1.98) {$v_2$};
+          \node[vtx, fill=BreakerBg, draw=BreakerCol, text=BreakerCol] (c3) at (1.05, 0.70) {$v_k$};
+          \node[font=\small\bfseries, text=BreakerCol] at (1.05, 1.38) {$\vdots$};
+
+          % Arestas internas de E(G[I]) ja ocupadas por Breaker
+          \draw[breakeredge] (c1) to[bend right=26] (c2);
+          \draw[breakeredge] (c1) to[bend right=44] (c3);
+          \draw[breakeredge] (c2) to[bend right=26] (c3);
+          \coordinate (ileft) at (0.28, 1.98);
 
           % Conjunto V \ I
-          \node[vtxsmall] (r1) at (3.9, 3.5) {};
-          \node[vtxsmall] (r2) at (4.2, 2.8) {};
-          \node[vtxsmall] (r3) at (4.0, 2.1) {};
-          \node[vtxsmall] (r4) at (4.2, 1.4) {};
-          \node[vtxsmall] (r5) at (3.9, 0.7) {};
-          \node[vtxsmall] (r6) at (3.7, 0.15) {};
+          \node[vtxsmall] (r1) at (4.15, 3.55) {};
+          \node[vtxsmall] (r2) at (4.45, 2.85) {};
+          \node[vtxsmall] (r3) at (4.25, 2.15) {};
+          \node[vtxsmall] (r4) at (4.45, 1.45) {};
+          \node[vtxsmall] (r5) at (4.15, 0.75) {};
+          \node[vtxsmall] (r6) at (3.95, 0.18) {};
 
           % Caixas de fundo
           \begin{scope}[on background layer]
             \node[draw=BreakerCol, dashed, thick, rounded corners=8pt, fill=BreakerBg!50,
-              fit=(c1)(c2)(c3), inner sep=7pt,
-              label={[font=\scriptsize\bfseries, text=BreakerCol]above:Candidatos $I$ ($|I|=k$)}] {};
+              fit=(ileft)(c1)(c2)(c3), inner sep=6.5pt,
+              label={[font=\scriptsize\bfseries, text=BreakerCol]above:Candidatos $I$ ($|I|=k$)}] (boxI) {};
             \node[draw=Primary, dashed, thick, rounded corners=8pt, fill=PrimaryLight!50,
               fit=(r1)(r2)(r3)(r4)(r5)(r6), inner sep=7pt,
               label={[font=\scriptsize\bfseries, text=Primary]above:$V\setminus I$}] {};
           \end{scope}
+
+          % Rotulo indicando arestas internas de Breaker
+          \node[font=\tiny\bfseries, text=BreakerCol, align=center, below=2pt of boxI]
+            {Arestas internas $E(G[I])$\\[-1pt]já são de Breaker};
 
           % Estrelas residuais disjuntas (= caixas)
           \draw[breakeredge] (c1) -- (r1) (c1) -- (r2);
@@ -1100,72 +1404,89 @@
           \draw[keptedge] (c3) -- (r4) (c3) -- (r5) (c3) -- (r6);
 
           % Rotulos das caixas
-          \node[pill=BreakerCol] at (2.4, 3.4) {Caixa 1 ($\approx pn$)};
-          \node[pill=MakerCol, visible on=<3->] at (2.4, 2.05) {Caixa 2 (salva)};
-          \node[pill=Primary] at (2.4, 0.45) {Caixa $k$ ($\approx pn$)};
+          \node[pill=BreakerCol] at (2.65, 3.45) {Caixa 1 ($\le 2pn$)};
+          \node[pill=MakerCol, visible on=<3->] at (2.65, 2.10) {Caixa 2 (salva)};
+          \node[pill=Primary] at (2.65, 0.45) {Caixa $k$ ($\le 2pn$)};
         \end{tikzpicture}%
       }
-      \par\vspace{0.05cm}
-      {\scriptsize\color{MutedCol} Estrelas entre $I$ e $V\setminus I$ s\~ao disjuntas entre v\'ertices de $I$.}
+      \par\vspace{0.04cm}
+      {\scriptsize\color{MutedCol} Estrelas entre $I$ e $V\setminus I$ são disjuntas e cobrem todas as arestas livres de $I$.}
     \end{column}
   \end{columns}
 \end{frame}
 
 % ============================================================================
-% FRAME 18: SINTESE DO VIES CRITICO (DIAGRAMA 12)
+% ATO IV (BLOCO 3 — APRESENTADOR 3): SINTESE, CALLBACK E FRONTEIRA (FRAMES 18-20)
 % ============================================================================
-\begin{frame}{S\'intese: Transi\c{c}\~ao de Fase do Vi\'es Cr\'itico}{Unificando Teorema 9, Teorema 8 e o caso cl\'assico $p=1$}
+
+% FALA: (Apresentador 3) Voltamos finalmente ao Enigma do Frame 2! Juntando o
+% Teorema 9 a esquerda e o Teorema 8 a direita, fechamos a transicao de fase:
+% b_T^p(n) = Theta(pn / ln n) a.a.s. para p > C ln n / n. Ou seja, de forma
+% surpreendente, dois jogadores perfeitos obedecem a mesma escala dos jogadores
+% aleatorios! Mais ainda: em K_n (p=1), onde Beck atingiu c = ln 2 pelo metodo
+% dual de cortes, Gebauer e Szabo (2009) fecharam a constante exata b*(n) =
+% (1+o(1)) n / ln n — abandonando cortes e construindo a arvore diretamente.
+% E o dialogo entre global (herdado do Seminario 1) e local (Box Game) completa o quadro.
+% ============================================================================
+% FRAME 18: SINTESE, CALLBACK AO ENIGMA E GEBAUER-SZABO (2009)
+% ============================================================================
+\begin{frame}{Síntese: Transição de Fase do Viés Crítico}{Unificando Teorema 9, Teorema 8 e o caso clássico $p=1$}
   \centering
-  \vspace{0.05cm}
-  \fitbox{0.96\linewidth}{2.4cm}{%
+  \vspace{0.04cm}
+  \fitbox{0.96\linewidth}{2.45cm}{%
     \begin{tikzpicture}
-      % Faixas de zona (mais compactas verticalmente)
-      \fill[MakerBg] (0, 0.35) rectangle (4.3, 1.55);
-      \fill[AccentBg] (4.3, 0.35) rectangle (7.7, 1.55);
-      \fill[BreakerBg] (7.7, 0.35) rectangle (12.0, 1.55);
+      % Faixas de zona
+      \fill[MakerBg] (0, 0.35) rectangle (4.1, 1.72);
+      \fill[AccentBg] (4.1, 0.35) rectangle (7.9, 1.72);
+      \fill[BreakerBg] (7.9, 0.35) rectangle (12.0, 1.72);
 
       % Eixo numerico
       \draw[myarrow=TextDark, line width=1.4pt] (0, 0.35) -- (12.3, 0.35) node[right, font=\small\bfseries] {$b$};
 
       % Marcadores de limiar
-      \draw[MakerCol, line width=1.4pt] (4.3, 0.18) -- (4.3, 1.68);
-      \node[below, font=\footnotesize\bfseries, text=MakerCol] at (4.3, 0.15) {$c\frac{pn}{\ln n}$};
+      \draw[MakerCol, line width=1.4pt] (4.1, 0.18) -- (4.1, 1.82);
+      \node[below, font=\footnotesize\bfseries, text=MakerCol] at (4.1, 0.15) {$c\frac{pn}{\ln n}$};
 
-      \draw[BreakerCol, line width=1.4pt] (7.7, 0.18) -- (7.7, 1.68);
-      \node[below, font=\footnotesize\bfseries, text=BreakerCol] at (7.7, 0.15) {$C'\frac{pn}{\ln n}$};
+      \draw[BreakerCol, line width=1.4pt] (7.9, 0.18) -- (7.9, 1.82);
+      \node[below, font=\footnotesize\bfseries, text=BreakerCol] at (7.9, 0.15) {$C'\frac{pn}{\ln n}$};
 
       % Textos das zonas
-      \node[align=center, font=\footnotesize\bfseries, text=MakerCol] at (2.15, 0.98)
-        {Vit\'oria de Maker (a.a.s.)\\[1pt]\scriptsize Teorema 9 (Potencial + Cortes)};
+      \node[align=center, font=\footnotesize\bfseries, text=MakerCol] at (2.05, 1.05)
+        {Vitória de Maker (a.a.s.)\\[2pt]\scriptsize Teorema 9 (Potencial + Cortes)};
 
-      \node[align=center, font=\footnotesize\bfseries, text=AccentCol] at (6.0, 0.98)
-        {Escala Cr\'itica\\[1pt]\scriptsize $b_{\mathcal{T}}^p(n) = \Theta\!\left(\frac{pn}{\ln n}\right)$};
+      \node[align=center, font=\footnotesize\bfseries, text=AccentCol] at (6.0, 1.05)
+        {Escala Crítica (a.a.s.)\\[1pt]\scriptsize $b_{\mathcal{T}}^p(n) = \Theta\!\left(\frac{pn}{\ln n}\right)$\\[1pt]\tiny para $p > C\frac{\ln n}{n}$};
 
-      \node[align=center, font=\footnotesize\bfseries, text=BreakerCol] at (9.85, 0.98)
-        {Vit\'oria de Breaker (a.a.s.)\\[1pt]\scriptsize Teorema 8 (\emph{Box Game} + Graus)};
+      \node[align=center, font=\footnotesize\bfseries, text=BreakerCol] at (9.95, 1.05)
+        {Vitória de Breaker (a.a.s.)\\[2pt]\scriptsize Teorema 8 (\emph{Box Game} + Graus)};
     \end{tikzpicture}%
   }
 
-  \vspace{0.2cm}
+  \vspace{0.18cm}
   \begin{columns}[T, onlytextwidth]
     \begin{column}{0.48\textwidth}
       \onslide<2->{%
-        \begin{defbox}{Especializa\c{c}\~ao para $K_n$ ($p=1$)}
-          Tomando $p=1$ em $G(n,p)$ recupera-se o tabuleiro completo $K_n$ e o limiar cl\'assico:
-          \[
-            b^*(n) = \Theta\!\left(\frac{n}{\ln n}\right).
-          \]
+        \begin{defbox}{Retorno ao Enigma \& Constante Exata ($p=1$)}
+          \footnotesize
+          \begin{itemize}
+            \setlength{\itemsep}{2pt}
+            \setlength{\parskip}{0pt}
+            \item A escala $\Theta\!\left(\frac{pn}{\ln n}\right)$ \textbf{a.a.s.} confirma a previsão da heurística aleatória.
+            \item Em $K_n$ ($p=1$), Beck obtém $c = \ln 2$, enquanto \textbf{Gebauer--Szab\'o (2009)} fecharam a constante exata: $b^*(n) = (1+o(1))\frac{n}{\ln n}$.
+          \end{itemize}
         \end{defbox}
       }
     \end{column}
 
     \begin{column}{0.48\textwidth}
       \onslide<3->{%
-        \begin{keybox}{Contraste das Duas T\'ecnicas}
+        \begin{keybox}{Contraste: Global (Sem.\ 1) vs.\ Local}
+          \footnotesize
           \begin{itemize}
             \setlength{\itemsep}{2pt}
-            \item \textbf{Maker (Global):} potencial controla todos os cortes simultaneamente.
-            \item \textbf{Breaker (Local):} \emph{Box Game} foca em isolar um \'unico v\'ertice.
+            \setlength{\parskip}{0pt}
+            \item \textbf{Maker (Global):} potencial controla todos os cortes simultaneamente (espírito do Seminário 1).
+            \item \textbf{Breaker (Local):} \emph{Box Game} foca em isolar um único vértice e fecha a escala.
           \end{itemize}
         \end{keybox}
       }
@@ -1173,36 +1494,47 @@
   \end{columns}
 \end{frame}
 
+% FALA: (Apresentador 3) Fechamos assim o arco completo dos nossos dois
+% seminarios: comecamos no Seminario 1 escapando do caos combinatorio com o
+% potencial (1:1) de Erdos-Selfridge e terminamos determinando transicoes de
+% fase em grafos aleatorios combinando potenciais globais, concentracao de
+% Chernoff e barreiras locais de isolamento — deixando em aberto a fronteira
+% da constante exata em G(n,p) e extensoes para Hamiltonicidade e emparelhamentos.
 % ============================================================================
-% FRAME 19: CONSIDERACOES FINAIS E REFERENCIAS
+% FRAME 19: CONSIDERACOES FINAIS, REFERENCIAS E FRONTEIRA ABERTA
 % ============================================================================
-\begin{frame}{Considera\c{c}\~oes Finais e Refer\^encias}{Mapa bibliogr\'afico da apresenta\c{c}\~ao}
-  \begin{keybox}{S\'intese das Li\c{c}\~oes T\'ecnicas}
+\begin{frame}{Considerações Finais e Referências}{Fechamento do arco Seminário 1 $\to$ Seminário Final e fronteiras}
+  \begin{keybox}{Síntese das Lições Técnicas}
+    \footnotesize
     \begin{itemize}
-      \setlength{\itemsep}{1.5pt}
-      \item \textbf{Potenciais enviesados + dualidade:} constru\c{c}\~ao global reduzida a bloqueio de cortes.
-      \item \textbf{Transfer\^encia probabil\'istica:} separa o sorteio de $G(n,p)$ da estrat\'egia determin\'istica via Chernoff.
+      \setlength{\itemsep}{1.8pt}
+      \setlength{\parskip}{0pt}
+      \item \textbf{Potenciais enviesados + dualidade:} construção global reduzida a bloqueio de cortes.
+      \item \textbf{Transferência probabilística:} separa o sorteio de $G(n,p)$ da estratégia determinística via Chernoff.
       \item \textbf{\emph{Box Games}:} confirmam que a barreira local de isolamento fixa a escala exata $\Theta(pn/\ln n)$.
+      \item \textbf{Fronteiras abertas:} constante assintótica exata em $G(n,p)$ e limiares afiados para Hamiltonicidade e emparelhamentos perfeitos.
     \end{itemize}
   \end{keybox}
 
-  \vspace{0.12cm}
-  {\small\textbf{\color{Primary}Refer\^encias Principais:}}
+  \vspace{0.10cm}
+  {\small\textbf{\color{Primary}Referências Principais:}}
   \vspace{-2pt}
   \begin{enumerate}
     \scriptsize
-    \setlength{\itemsep}{1.5pt}
+    \setlength{\itemsep}{1.8pt}
     \setlength{\parskip}{0pt}
     \item P.~Erd\H{o}s; J.~L.~Selfridge (1973). \emph{On a Combinatorial Game}. J.\ Combin.\ Theory Ser.\ A, 14(3), 298--301.
     \item V.~Chv\'atal; P.~Erd\H{o}s (1978). \emph{Biased Positional Games}. Annals of Discrete Mathematics, 2, 221--229.
     \item J.~Beck (1982). \emph{Remarks on Positional Games. I}. Acta Math.\ Acad.\ Sci.\ Hungar., 40(1--2), 65--71.
     \item M.~Stojakovi\'c; T.~Szab\'o (2005). \emph{Positional Games on Random Graphs}. Random Struct.\ Algorithms, 26(1--2), 204--223.
-    \item[\color{MutedCol}{[5]}] \color{MutedCol} H.~Gebauer; T.~Szab\'o (2009). \emph{Asymptotic random graph intuition for the biased connectivity game}. RSA, 35(4), 431--443. \emph{(Opcional.)}
+    \item H.~Gebauer; T.~Szab\'o (2009). \emph{Asymptotic random graph intuition for the biased connectivity game}. Random Struct.\ Algorithms, 35(4), 431--443.
   \end{enumerate}
 \end{frame}
 
+% FALA: (Todos) Muito obrigado pela atencao! Deixamos no rodape duas perguntas
+% abertas para disparar a discussao com a turma. Estamos a disposicao!
 % ============================================================================
-% FRAME 20: ENCERRAMENTO
+% FRAME 20: ENCERRAMENTO E PERGUNTAS
 % ============================================================================
 \begin{frame}[plain]
   \begin{tikzpicture}[remember picture, overlay]
@@ -1212,21 +1544,34 @@
     \fill[PrimaryLight] (current page.south west) rectangle ([yshift=1.05cm]current page.south east);
   \end{tikzpicture}
 
-  \vspace{1.35cm}
+  \vspace{1.05cm}
   \begin{center}
-    {\Huge\bfseries\color{Primary} Obrigado!}\par\vspace{0.3cm}
-    {\Large\color{TextDark} Perguntas e Discuss\~ao}\par\vspace{0.65cm}
+    {\Huge\bfseries\color{Primary} Obrigado!}\par\vspace{0.25cm}
+    {\Large\color{TextDark} Perguntas e Discussão}\par\vspace{0.55cm}
 
-    \fitbox{0.94\linewidth}{1.6cm}{%
+    \fitbox{0.94\linewidth}{1.5cm}{%
       \begin{tikzpicture}
         \node[flowbox=Primary, minimum width=3.6cm] (q1) {\textbf{\color{Primary}Potenciais e Cortes}\\Erd\H{o}s--Selfridge e Beck em $K_n$};
-        \node[flowbox=MakerCol, right=0.5cm of q1, minimum width=3.8cm] (q2) {\textbf{\color{MakerCol}Transfer\^encia em $G(n,p)$}\\Teoremas 5 e 9 (Vit\'oria de Maker)};
+        \node[flowbox=MakerCol, right=0.5cm of q1, minimum width=3.8cm] (q2) {\textbf{\color{MakerCol}Transferência em $G(n,p)$}\\Teoremas 5 e 9 (Vitória de Maker)};
         \node[flowbox=BreakerCol, right=0.5cm of q2, minimum width=3.6cm] (q3) {\textbf{\color{BreakerCol}Barreira Local}\\\emph{Box Game} e Teorema 8};
       \end{tikzpicture}%
     }
 
-    \par\vspace{0.95cm}
-    {\small\color{Primary}\bfseries Equipe 1 $\cdot$ Combinat\'oria Extremal e Probabil\'istica $\cdot$ IC -- UFBA}
+    \par\vspace{0.45cm}
+    \begin{minipage}{0.92\linewidth}
+      \begin{tcolorbox}[
+        enhanced, colback=BgLight, colframe=Primary!45,
+        arc=3pt, boxrule=0.6pt, left=7pt, right=7pt, top=3.5pt, bottom=3.5pt
+      ]
+        \centering\scriptsize
+        \textcolor{Primary}{\bfseries Questões abertas para discussão:}\enspace
+        \textbf{(1)} Qual a constante assintótica exata $c(p)$ do viés crítico em $G(n,p)$? \enspace\textcolor{MutedCol}{|}\enspace
+        \textbf{(2)} O que muda quando o objetivo passa de conectividade para ciclos hamiltonianos?
+      \end{tcolorbox}
+    \end{minipage}
+
+    \par\vspace{0.55cm}
+    {\small\color{Primary}\bfseries Equipe 1 $\cdot$ Combinatória Extremal e Probabilística $\cdot$ IC -- UFBA}
   \end{center}
 \end{frame}
 
