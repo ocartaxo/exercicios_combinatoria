@@ -908,23 +908,25 @@
 % FRAME 15: O BOX GAME DE CHVATAL-ERDOS
 % ============================================================================
 \begin{frame}{O \emph{Box Game} de Chv\'atal--Erd\H{o}s (1978)}{Estrat\'egia local com conjuntos disjuntos}
-  \gamebar{\emph{Box Game} $(b:1)$ em $k$ caixas de tamanho $s$}{BoxMaker (ou BoxBreaker)}{Preencher 1 caixa inteira}{Somas harm\^onicas $H_{k-1}$}
+  \gamebar{\emph{Box Game} $(b:1)$ ($k$ caixas de tam.\ $s$)}{BoxMaker / BoxBreaker}{Completar 1 caixa}{Somas harm\^onicas $H_{k-1}$}
 
   \begin{columns}[T, onlytextwidth]
     \begin{column}{0.53\textwidth}
       \begin{thmbox}{Crit\'erio do \emph{Box Game} (Chv\'atal--Erd\H{o}s, 1978)}
-        Com $k$ caixas disjuntas de tamanho $s$, BoxMaker ($b$/turno) vence BoxBreaker ($1$/turno) se:
-        \begin{align*}
-          s &\le (b-1) H_{k-1}, \\
-          H_t &= \sum_{i=1}^{t} \frac{1}{i} = \ln t + \gamma + o(1).
-        \end{align*}
+        \footnotesize
+        Em $k$ caixas disjuntas de tamanho $s$, BoxMaker ($b$/turno) vence BoxBreaker ($1$/turno) se:
+        \[
+          s \le (b-1) H_{k-1},
+        \]
+        onde $H_t = \sum_{i=1}^{t} \frac{1}{i} = \ln t + \gamma + o(1)$.
       \end{thmbox}
 
-      \vspace{0.08cm}
-      \small
+      \vspace{0.04cm}
+      \footnotesize
       \begin{itemize}[<+->]
         \setlength{\itemsep}{2pt}
-        \item \textbf{BoxMaker:} reivindica $b$ elementos/turno; vence se completar uma caixa.
+        \setlength{\topsep}{2pt}
+        \item \textbf{BoxMaker:} marca $b$ elementos/turno; vence ao completar uma caixa inteira.
         \item \textbf{BoxBreaker:} toma $1$ elemento/turno, \textbf{inutilizando} a caixa escolhida.
       \end{itemize}
     \end{column}
@@ -936,9 +938,9 @@
           \begin{itemize}
             \setlength{\itemsep}{2pt}
             \item O artigo de 1978 adota \textbf{Breaker} como primeiro jogador na conectividade.
-            \item Na redu\c{c}\~ao ao \emph{Box Game}, os pap\'eis se invertem assim:
+            \item Na redu\c{c}\~ao ao \emph{Box Game}, os pap\'eis se traduzem assim:
           \end{itemize}
-          \vspace{0.1cm}
+          \vspace{0.08cm}
           \centering
           \scriptsize
           \setlength{\tabcolsep}{3.5pt}
