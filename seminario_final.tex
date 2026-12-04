@@ -126,10 +126,13 @@
   \begin{tikzpicture}[remember picture, overlay]
     \node[
       anchor=north east,
-      fill=#1!11, draw=#1, line width=0.8pt,
-      rounded corners=3pt, inner xsep=6.5pt, inner ysep=3.2pt,
-      font=\scriptsize\bfseries, text=#1
-    ] at ([xshift=-0.65cm, yshift=-0.22cm]current page.north east) {#2};
+      fill=#1!11, draw=#1, line width=0.65pt,
+      rounded corners=2.5pt,
+      inner xsep=4pt, inner ysep=2pt,
+      minimum width=4.85cm, minimum height=0.44cm,
+      align=center,
+      font=\tiny\bfseries, text=#1
+    ] at ([xshift=-0.65cm, yshift=-0.28cm]current page.north east) {#2};
   \end{tikzpicture}%
 }
 
@@ -151,8 +154,18 @@
   sembox, colback=PrimaryLight, colframe=Primary, coltitle=white, title={#1}
 }
 
-\newtcolorbox{thmbox}[1]{%
-  sembox, colback=MakerBg, colframe=MakerCol, coltitle=white, title={#1}
+\newtcolorbox{thmbox}[2][]{%
+  sembox, colback=MakerBg, colframe=MakerCol, coltitle=white, title={#2}, #1
+}
+
+\tcbset{
+  thmcompact/.style={
+    left=4.5pt, right=4.5pt, top=2pt, bottom=2pt,
+    toptitle=1.5pt, bottomtitle=1.5pt,
+    before skip=0pt, after skip=2pt,
+    fonttitle=\bfseries\fontsize{7pt}{8.5pt}\selectfont,
+    fontupper=\fontsize{7pt}{8.6pt}\selectfont
+  }
 }
 
 \newtcolorbox{keybox}[1]{%
@@ -166,20 +179,36 @@
 
 % ============================================================================
 % CAIXA DE ETAPA COM DESTAQUE ATIVO E ESMAECIMENTO
-% Uso: \stepcard{<slides ativos>}{<slide de entrada>}{<cor>}{<etiqueta>}{<texto>}
+% Uso: \stepcard[<opcoes tcb>]{<slides ativos>}{<slide de entrada>}{<cor>}{<etiqueta>}{<texto>}
 % ============================================================================
-\newcommand{\stepcard}[5]{%
-  \onslide<#2->{%
-    \alt<#1>{%
+\tcbset{
+  stepmed/.style={
+    arc=2.8pt, boxrule=0.7pt,
+    left=5pt, right=5pt, top=1.8pt, bottom=1.8pt,
+    before skip=1pt, after skip=1.8pt,
+    fontupper=\scriptsize\raggedright\setlength{\abovedisplayskip}{2pt}\setlength{\belowdisplayskip}{2pt}\setlength{\abovedisplayshortskip}{1pt}\setlength{\belowdisplayshortskip}{1pt}
+  },
+  stepcompact/.style={
+    arc=2.5pt, boxrule=0.65pt,
+    left=4.5pt, right=4.5pt, top=1.6pt, bottom=1.6pt,
+    before skip=1pt, after skip=1.8pt,
+    fontupper=\fontsize{7pt}{8.6pt}\selectfont\raggedright
+  }
+}
+
+\newcommand{\stepcard}[6][]{%
+  \onslide<#3->{%
+    \alt<#2>{%
       \begin{tcolorbox}[
-        enhanced, colback=#3!9, colframe=#3,
-        borderline west={3.2pt}{0pt}{#3},
+        enhanced, colback=#4!9, colframe=#4,
+        borderline west={3.2pt}{0pt}{#4},
         arc=3pt, boxrule=0.8pt,
         left=6.5pt, right=6.5pt, top=2.6pt, bottom=2.6pt,
-        before skip=1.5pt, after skip=2.5pt
+        before skip=1.5pt, after skip=2.5pt,
+        fontupper=\footnotesize,
+        #1
       ]
-        \footnotesize
-        {\bfseries\color{#3}#4}\enspace {\color{TextDark}#5}
+        {\bfseries\color{#4}#5}\enspace {\color{TextDark}#6}
       \end{tcolorbox}%
     }{%
       \begin{tcolorbox}[
@@ -187,10 +216,11 @@
         borderline west={3.2pt}{0pt}{MutedCol!35},
         arc=3pt, boxrule=0.8pt,
         left=6.5pt, right=6.5pt, top=2.6pt, bottom=2.6pt,
-        before skip=1.5pt, after skip=2.5pt
+        before skip=1.5pt, after skip=2.5pt,
+        fontupper=\footnotesize,
+        #1
       ]
-        \footnotesize
-        {\bfseries\color{MutedCol!60}#4}\enspace {\color{TextDark!28}#5}
+        {\bfseries\color{MutedCol!60}#5}\enspace {\color{TextDark!28}#6}
       \end{tcolorbox}%
     }%
   }%
@@ -521,8 +551,6 @@
 % FRAME 5: CONECTIVIDADE (1:b) E DUALIDADE DE CORTES
 % ============================================================================
 \begin{frame}{Conectividade $(1:b)$ em $K_n$ e Dualidade}{Invertendo construir em bloquear}
-  \rolebadge[MakerCol]{Maker da conectividade = Cut-Breaker}
-
   \gamebar{Conectividade $(1:b)$ em $K_n$}{Maker ($1$/turno)}{Grafo gerador conexo}{Dualidade de cortes $\mathcal{C}$}
 
   \begin{columns}[T, onlytextwidth]
@@ -602,6 +630,7 @@
       }
     \end{column}
   \end{columns}
+  \rolebadge[MakerCol]{Maker da conectividade = Cut-Breaker}%
 \end{frame}
 
 % FALA: (Apresentador 1) Cumprindo a primeira promessa do Seminario 1, aqui
@@ -620,77 +649,76 @@
   \begin{columns}[c, onlytextwidth]
     \begin{column}{0.55\textwidth}
       \begin{thmbox}{Critério Enviesado de Beck (1982)}
-        \footnotesize
-        No jogo $(a:b)$ sobre $(X,\mathcal{F})$ com Maker começando, Breaker vence se:
-        \[
-          \sum_{A\in\mathcal{F}} (1+b)^{-|A|/a} < \frac{1}{1+b}.
-        \]
-        {\scriptsize \textbf{Se Breaker começa:} basta $\sum_{A\in\mathcal{F}} (1+b)^{-|A|/a} < 1$.}
+        \scriptsize
+        No jogo $(a:b)$ em $(X,\mathcal{F})$ (Maker começa), Breaker vence se:\par
+        \vspace{1.5pt}
+        {\centering $\displaystyle \sum\nolimits_{A\in\mathcal{F}} (1+b)^{-|A|/a} < \frac{1}{1+b}.$\par}
+        \vspace{1.5pt}
+        \textbf{Se Breaker começa:} basta a soma acima ser $< 1$.
       \end{thmbox}
 
-      \vspace{0.04cm}
-      \begin{defbox}{Potencial Dinâmico Enviesado (caso $(1:1) \Rightarrow$ base $2$)}
-        \footnotesize
-        \[
-          \Phi(M,B) = \sum_{A\in\mathcal{F},\; A\cap B=\emptyset} (1+b)^{-|A\setminus M|/a}.
-        \]
+      \begin{defbox}{Potencial Dinâmico ($a=b=1 \Rightarrow$ base $2$)}
+        \centering\footnotesize
+        $\displaystyle \Phi(M,B) = \sum\nolimits_{A\in\mathcal{F},\; A\cap B=\emptyset} (1+b)^{-|A\setminus M|/a}.$
       \end{defbox}
-
-      \vspace{0.03cm}
-      \footnotesize
-      \begin{itemize}[<+->]
-        \setlength{\itemsep}{1.5pt}
-        \item \textbf{Intuição (Breaker):} $b$ escolhas gulosas absorvem fator $\lambda^a = 1+b$.
-        \item \textbf{Intuição (Maker):} $(1+b)$ divide-se entre $a$ lances $\Rightarrow$ peso $(1+b)^{-1/a}$/elemento.
-        \item \textbf{Quem começa:} se Maker abre, pode multiplicar $\Phi_0$ por até $(1+b)$.
-      \end{itemize}
     \end{column}
 
     \begin{column}{0.42\textwidth}
       \centering
-      \fitbox{\linewidth}{5.0cm}{%
+      \fitbox{\linewidth}{4.15cm}{%
         \begin{tikzpicture}
           % ==================== Caso (1:1) ====================
-          \draw[thick, Primary] (0.2, 3.80) -- (5.8, 3.80);
-          \fill[Primary] (3.0, 3.80) -- (2.78, 3.46) -- (3.22, 3.46) -- cycle;
+          \draw[thick, Primary] (0.2, 3.40) -- (5.8, 3.40);
+          \fill[Primary] (3.0, 3.40) -- (2.78, 3.06) -- (3.22, 3.06) -- cycle;
 
-          \node[flowbox=MakerCol, minimum width=2.35cm, inner sep=4pt, anchor=south] (m1) at (1.45, 3.88)
+          \node[flowbox=MakerCol, minimum width=2.35cm, inner sep=4pt, anchor=south] (m1) at (1.45, 3.48)
             {Maker ($1$):\\$\times 2 \;(+\,1)$};
-          \node[flowbox=BreakerCol, minimum width=2.35cm, inner sep=4pt, anchor=south] (b1) at (4.55, 3.88)
+          \node[flowbox=BreakerCol, minimum width=2.35cm, inner sep=4pt, anchor=south] (b1) at (4.55, 3.48)
             {Breaker ($1$):\\$-1$ guloso};
 
           \path (m1.north) -- (b1.north)
-            node[midway, above=0.16cm, font=\scriptsize\bfseries, text=Primary]
+            node[midway, above=0.14cm, font=\scriptsize\bfseries, text=Primary]
             {Caso $(1:1)$ --- Seminário 1};
 
-          \node[font=\scriptsize, text=MutedCol, anchor=north] at (3.0, 3.36)
+          \node[font=\scriptsize, text=MutedCol, anchor=north] at (3.0, 2.98)
             {Base $1+1 = 2$, \; expoente $-|A|$};
 
           % Separador
-          \draw[Primary!25, thick, dashed] (0.1, 2.82) -- (5.9, 2.82);
+          \draw[Primary!25, thick, dashed] (0.1, 2.44) -- (5.9, 2.44);
 
           % ==================== Caso (a:b) ====================
           \begin{scope}[visible on=<2->]
-            \draw[thick, Primary] (0.2, 1.05) -- (5.8, 1.05);
-            \fill[Primary] (3.0, 1.05) -- (2.78, 0.71) -- (3.22, 0.71) -- cycle;
+            \draw[thick, Primary] (0.2, 1.00) -- (5.8, 1.00);
+            \fill[Primary] (3.0, 1.00) -- (2.78, 0.66) -- (3.22, 0.66) -- cycle;
 
-            \node[flowbox=MakerCol, minimum width=2.35cm, inner sep=4pt, anchor=south] (m2) at (1.45, 1.13)
+            \node[flowbox=MakerCol, minimum width=2.35cm, inner sep=4pt, anchor=south] (m2) at (1.45, 1.08)
               {Maker ($a$):\\$\times (1+b)\;(+b)$};
-            \node[flowbox=BreakerCol, minimum width=2.35cm, inner sep=4pt, anchor=south] (b2) at (4.55, 1.13)
+            \node[flowbox=BreakerCol, minimum width=2.35cm, inner sep=4pt, anchor=south] (b2) at (4.55, 1.08)
               {Breaker ($b$):\\$-b$ gulosos};
 
             \path (m2.north) -- (b2.north)
-              node[midway, above=0.16cm, font=\scriptsize\bfseries, text=Primary]
+              node[midway, above=0.14cm, font=\scriptsize\bfseries, text=Primary]
               {Caso $(a:b)$ --- Beck (1982)};
 
-            \node[pill=Primary, anchor=north] at (3.0, 0.58)
+            \node[pill=Primary, anchor=north] at (3.0, 0.56)
               {Base $1+b$, \; peso $(1+b)^{-|A|/a}$};
           \end{scope}
         \end{tikzpicture}%
       }
     \end{column}
   \end{columns}
+
+  \vspace{0.06cm}
+  \footnotesize
+  \begin{itemize}[<+->]
+    \setlength{\itemsep}{2pt}
+    \setlength{\parskip}{0pt}
+    \item \textbf{Intuição (Breaker):} $b$ escolhas gulosas absorvem o fator $\lambda^a = 1+b$ (pois $\lambda^a - 1 = b$).
+    \item \textbf{Intuição (Maker):} o fator $(1+b)$ divide-se em $a$ lances $\Rightarrow$ peso $(1+b)^{-1/a}$ por elemento.
+    \item \textbf{Quem começa:} se Maker abre, $\Phi$ pode crescer por até $(1+b)$ já no 1º turno.
+  \end{itemize}
 \end{frame}
+
 
 % FALA: (Apresentador 1) Aplicando Beck a familia de cortes C com a_aux = b e
 % b_aux = 1 (e Cut-Breaker comecando!), a base vira 1+1 = 2 e o expoente e
@@ -703,8 +731,6 @@
 % FRAME 7: APLICACAO AOS CORTES DE Kn (DOIS REGIMES EM MINICAIXAS)
 % ============================================================================
 \begin{frame}{Aplicação aos Cortes de $K_n$}{Contagem binomial e limite de vitória de Maker unificado em $\ln n$}
-  \rolebadge[MakerCol]{Maker da conectividade = Cut-Breaker}
-
   \small
   \begin{itemize}[<+->]
     \setlength{\itemsep}{3pt}
@@ -742,6 +768,7 @@
         \quad\text{\scriptsize\color{MutedCol}($2^{-x}=e^{-x\ln 2}$).}
       \]
   \end{itemize}
+  \rolebadge[MakerCol]{Maker da conectividade = Cut-Breaker}%
 \end{frame}
 
 % FALA: (Apresentador 1 -> PASSAGEM DE BASTAO PARA APRESENTADOR 2)
@@ -864,7 +891,7 @@
 % ============================================================================
 % FRAME 10: ARQUITETURA DA TRANSFERENCIA E TEOREMA 5
 % ============================================================================
-\begin{frame}{Arquitetura da Transferência e Teorema 5}{Separação em dois atos: aleatoriedade antes do jogo}
+\begin{frame}{Plano da Transferência e Teorema 5}{Separação em dois atos: aleatoriedade antes do jogo}
   \centering
   \fitbox{0.96\linewidth}{1.48cm}{%
     \begin{tikzpicture}[node distance=0.75cm]
@@ -924,20 +951,20 @@
 \begin{frame}{Prova do Teorema 5 --- Parte 1}{Cota local por Chernoff e conversão da exponencial}
   \begin{columns}[c, onlytextwidth]
     \begin{column}{0.48\textwidth}
-      \stepcard{1}{1}{Primary}{Evento ruim:}{%
+      \stepcard[stepmed]{1}{1}{Primary}{Evento ruim:}{%
         \[
           \mathcal{E} := \bigl\{\exists A\in\mathcal{F}_n : |A_p| \le (1-\delta)p|A|\bigr\}.
         \]
       }
 
-      \stepcard{2}{2}{BreakerCol}{Passo 1 (Chernoff local):}{%
+      \stepcard[stepmed]{2}{2}{BreakerCol}{Passo 1 (Chernoff local):}{%
         Para $A$ fixo, $|A_p| \sim \Bin(|A|,p)$ com $\mu_A = p|A|$:
         \[
           \Pr\!\big(|A_p| \le (1-\delta)\mu_A\big) \le \exp\!\left(-\frac{\delta^2 p|A|}{2}\right).
         \]
       }
 
-      \stepcard{3}{3}{MakerCol}{Passo 2 (Base $2$ via H3):}{%
+      \stepcard[stepmed]{3}{3}{MakerCol}{Passo 2 (Base $2$ via H3):}{%
         Como $p > \frac{4\ln 2}{\delta^2 B}$, temos $\frac{\delta^2 p}{2} > \frac{2\ln 2}{B}$. Logo:
         \[
           \exp\!\left(-\frac{\delta^2 p|A|}{2}\right)
@@ -1065,15 +1092,15 @@
 % ============================================================================
 % FRAME 13: APLICACAO AOS CORTES DE G(n,p) — TEOREMA 9
 % ============================================================================
-\begin{frame}{Aplicação aos Cortes de $G(n,p)$ --- Teorema 9}{Encaixe direto das hipóteses do Teorema 5 na base $\ln n$}
-  \rolebadge[MakerCol]{Maker da conectividade = Cut-Breaker}
-
+\begin{frame}[t]{Aplicação aos Cortes de $G(n,p)$ --- Teorema 9}{Encaixe direto das hipóteses do Teorema 5 na base $\ln n$}
+  \vspace*{-0.16cm}
   \small
   Tome $X_n = E(K_n)$, $\mathcal{F}_n = \mathcal{C}$ e $B := (1-\epsilon)\ln 2 \cdot \dfrac{n}{\ln n}$.
 
-  \vspace{0.05cm}
+  \vspace{0.01cm}
   \begin{enumerate}[<+->]
-    \setlength{\itemsep}{2pt}
+    \setlength{\itemsep}{1.5pt}
+    \setlength{\topsep}{1.5pt}
     \item \textbf{Soma de potencial (H1):} pelo Bloco 1 (Beck em $K_n$), $\sum_{A\in\mathcal{C}} 2^{-|A|/B} < 1$ para $n$ grande.
     \item \textbf{Tamanho mínimo relativo (H2):} o menor corte isola $1$ vértice ($|A| = n-1$), logo:
       \[
@@ -1087,13 +1114,13 @@
       \]
   \end{enumerate}
 
-  \vspace{0.04cm}
+  \vspace{0.02cm}
   \onslide<4->{%
-    \begin{thmbox}{Teorema 9 (Stojakovi\'c--Szab\'o, 2005 --- Vitória de Maker)}
-      \footnotesize
+    \begin{thmbox}[top=2pt, bottom=2pt, toptitle=1.5pt, bottomtitle=1.5pt, before skip=0pt, after skip=0pt, fonttitle=\bfseries\scriptsize, fontupper=\scriptsize]{Teorema 9 (Stojakovi\'c--Szab\'o, 2005 --- Vitória de Maker)}
       Existem $C, c > 0$ tais que, se $p > C\frac{\ln n}{n}$ e $b \le B' = (1-\delta)pB =: c\frac{pn}{\ln n}$, então \textbf{Maker} vence a conectividade $(1:b)$ em $E(G(n,p))$ \textbf{a.a.s.}
     \end{thmbox}
   }
+  \rolebadge[MakerCol]{Maker da conectividade = Cut-Breaker}%
 \end{frame}
 
 % ============================================================================
@@ -1165,14 +1192,11 @@
 % FRAME 15: O BOX GAME DE CHVATAL-ERDOS
 % ============================================================================
 \begin{frame}{O \emph{Box Game} de Chv\'atal--Erd\H{o}s (1978)}{Estratégia local com conjuntos disjuntos}
-  \rolebadge[BreakerCol]{Breaker = BoxMaker \enspace|\enspace Maker = BoxBreaker}
-
   \gamebar{\emph{Box Game} $(b:1)$ ($k$ caixas de tam.\ $s$)}{BoxBreaker (ou BoxMaker)}{Completar 1 caixa}{Somas harmônicas $H_{k-1}$}
 
   \begin{columns}[T, onlytextwidth]
     \begin{column}{0.53\textwidth}
-      \begin{thmbox}{Critério do \emph{Box Game} (Chv\'atal--Erd\H{o}s, 1978)}
-        \footnotesize
+      \begin{thmbox}[top=2.4pt, bottom=2.4pt, after skip=2.5pt, fontupper=\scriptsize]{Critério do \emph{Box Game} (Chv\'atal--Erd\H{o}s, 1978)}
         Para inteiros $k \ge 2$ e $b \ge 2$, em $k$ caixas disjuntas de tamanho $s$, \textbf{BoxMaker} ($b$/turno) vence \textbf{BoxBreaker} ($1$/turno) — \textbf{mesmo com BoxBreaker começando} — se:
         \[
           s \le (b-1) H_{k-1},
@@ -1180,11 +1204,11 @@
         onde $H_{k-1} = \sum_{i=1}^{k-1} \frac{1}{i} = \ln(k-1) + \gamma + o(1)$.
       \end{thmbox}
 
-      \vspace{0.04cm}
-      \footnotesize
+      \vspace{0.02cm}
+      \scriptsize
       \begin{itemize}[<+->]
         \setlength{\itemsep}{2pt}
-        \setlength{\topsep}{2pt}
+        \setlength{\topsep}{1.5pt}
         \item \textbf{BoxMaker:} marca $b$ elementos/turno; vence ao completar uma caixa inteira.
         \item \textbf{BoxBreaker:} toma $1$ elemento/turno, \textbf{inutilizando} a caixa escolhida.
       \end{itemize}
@@ -1215,6 +1239,7 @@
       }
     \end{column}
   \end{columns}
+  \rolebadge[BreakerCol]{Breaker = BoxMaker \,|\, Maker = BoxBreaker}%
 \end{frame}
 
 % FALA: (Apresentador 3 — PERGUNTA A PLATEIA) De onde brota exatamente o ln n?
@@ -1230,32 +1255,32 @@
 % ============================================================================
 % FRAME 16: ORIGEM DO ln n E ISOLAMENTO EM Kn
 % ============================================================================
-\begin{frame}{Origem do $\ln n$ e Isolamento em $K_n$}{Por que a soma harmônica aparece naturalmente (heurística vs.\ prova)}
-  \rolebadge[BreakerCol]{Breaker = BoxMaker}
-
-  \begin{columns}[c, onlytextwidth]
-    \begin{column}{0.50\textwidth}
-      \stepcard{1}{1}{Primary}{1. Equilíbrio inicial ($k$ caixas):}{%
+\begin{frame}[t]{Origem do $\ln n$ e Isolamento em $K_n$}{Por que a soma harmônica aparece naturalmente (heurística vs.\ prova)}
+  \vspace*{-0.52cm}
+  \begin{columns}[T, onlytextwidth]
+    \begin{column}{0.47\textwidth}
+      \stepcard[stepcompact]{1}{1}{Primary}{1. Equilíbrio inicial ($k$ caixas):}{%
         BoxMaker espalha seus $b$ lances uniformemente $\Rightarrow$ avanço $\approx \frac{b}{k}$ por caixa.
       }
 
-      \stepcard{2}{2}{BreakerCol}{2. Aceleração por eliminações:}{%
+      \stepcard[stepcompact]{2}{2}{BreakerCol}{2. Aceleração por eliminações:}{%
         BoxBreaker elimina $1$ caixa/turno $\Rightarrow$ ritmo sobe para $\frac{b}{k-1}, \frac{b}{k-2}, \dots, \frac{b}{2}$.
       }
 
-      \stepcard{3}{3}{AccentCol}{3. Soma harmônica (heurística vs.\ prova):}{%
-        \emph{Heurística contínua:} acumulam-se $b\bigl(\frac{1}{k}+\dots+\frac{1}{2}\bigr) \approx b\ln k$.\\[-1pt]
-        {\scriptsize\color{MutedCol}\emph{Prova formal:} arredondamento inteiro custa $\le 1$ lance/rodada $\Rightarrow$ $(b-1)H_{k-1}$.}
+      \stepcard[stepcompact]{3}{3}{AccentCol}{3. Soma harmônica (heurística vs.\ prova):}{%
+        \emph{Heurística contínua:} acumulam-se $b\bigl(\frac{1}{k}+\dots+\frac{1}{2}\bigr) \approx b\ln k$.\\[-0.5pt]
+        {\tiny\color{MutedCol}\emph{Prova formal:} arredondamento inteiro custa $\le 1$ lance/rodada $\Rightarrow$ $(b-1)H_{k-1}$.}
       }
 
-      \stepcard{4}{4}{MakerCol}{4. Isolamento em 2 estágios ($K_n$):}{%
+      \stepcard[stepcompact]{4}{4}{MakerCol}{4. Isolamento em 2 estágios ($K_n$):}{%
         (i) Separar $k$ vértices intocados por Maker \textbf{e ocupar todas as arestas internas entre eles}; (ii) jogar \emph{Box Game} em suas estrelas disjuntas.
       }
     \end{column}
 
-    \begin{column}{0.47\textwidth}
+    \begin{column}{0.49\textwidth}
+      \vspace{0.02cm}
       \centering
-      \fitbox{\linewidth}{5.3cm}{%
+      \fitbox{\linewidth}{5.15cm}{%
         \begin{tikzpicture}
           % Parte superior: k caixas disjuntas (esmaece no clique 3)
           \begin{scope}[dim on=<3>]
@@ -1291,9 +1316,9 @@
 
           % Parte inferior: grafico de degraus
           \begin{scope}[dim on=<4>]
-            \node[font=\scriptsize\bfseries, text=Primary] at (2.8, 2.1) {Incrementos por rodada (heurística contínua)};
+            \node[font=\scriptsize\bfseries, text=Primary] at (2.8, 2.26) {Incrementos por rodada (heurística contínua)};
             \draw[myarrow=TextDark] (0.3, 0.45) -- (5.5, 0.45) node[right, font=\tiny] {rodadas};
-            \draw[myarrow=TextDark] (0.3, 0.45) -- (0.3, 1.9) node[above, font=\tiny] {avanço};
+            \draw[myarrow=TextDark] (0.3, 0.45) -- (0.3, 1.80) node[above, font=\tiny] {avanço};
 
             % Barra 1 (clique 1+)
             \fill[BreakerCol!35, draw=BreakerCol] (0.6, 0.45) rectangle (1.3, 0.70);
@@ -1323,6 +1348,7 @@
       }
     \end{column}
   \end{columns}
+  \rolebadge[BreakerCol]{Breaker = BoxMaker}%
 \end{frame}
 
 % FALA: (Apresentador 3) Agora levamos o isolamento para G(n,p) no Teorema 8,
@@ -1338,30 +1364,30 @@
 % ============================================================================
 % FRAME 17: ESBOCO RIGOROSO DO TEOREMA 8 EM G(n,p)
 % ============================================================================
-\begin{frame}{Esboço do Teorema 8 em $G(n,p)$}{Controle de graus e redução ao \emph{Box Game}}
-  \rolebadge[BreakerCol]{Breaker = BoxMaker}
-
-  \begin{columns}[c, onlytextwidth]
-    \begin{column}{0.55\textwidth}
-      \begin{thmbox}{Teorema 8 (Stojakovi\'c--Szab\'o, 2005 --- Vitória de Breaker)}
-        \footnotesize
+\begin{frame}[t]{Esboço do Teorema 8 em $G(n,p)$}{Controle de graus e redução ao \emph{Box Game}}
+  \vspace*{-0.52cm}
+  \begin{columns}[T, onlytextwidth]
+    \begin{column}{0.53\textwidth}
+      \begin{thmbox}[thmcompact]{Teorema 8 (Stojakovi\'c--Szab\'o, 2005 --- Vitória de Breaker)}
         Existem $C, C' > 0$ tais que, se $p > C\frac{\ln n}{n}$ e $b \ge C'\frac{pn}{\ln n}$, então \textbf{Breaker} isola um vértice de Maker em $E(G(n,p))$ \textbf{a.a.s.}
       \end{thmbox}
 
-      \vspace{0.05cm}
-      \footnotesize
+      \vspace{0.02cm}
+      \scriptsize\linespread{0.94}\selectfont
       \begin{enumerate}[<+->]
-        \setlength{\itemsep}{2pt}
-        \item \textbf{Graus:} $d(v) \sim \Bin(n-1, p)$; por Chernoff + união (para $C$ adequado), $\Delta(G(n,p)) \le 2pn$ \textbf{a.a.s.} {\scriptsize\color{MutedCol}($(1\pm o(1))pn$ exigiria $p=\omega(\frac{\ln n}{n})$).}
+        \setlength{\itemsep}{1.5pt}
+        \setlength{\topsep}{1pt}
+        \item \textbf{Graus:} $d(v) \sim \Bin(n-1, p)$; por Chernoff + união (para $C$ adequado), $\Delta(G(n,p)) \le 2pn$ \textbf{a.a.s.} {\tiny\color{MutedCol}($(1\pm o(1))pn$ exigiria $p=\omega(\frac{\ln n}{n})$).}
         \item \textbf{Estágio 1:} Breaker constrói $I\subseteq V$ com $|I|=k=n^{\Omega(1)}$ tal que nenhuma aresta de Maker toca $I$ e \textbf{todas as arestas de $E(G[I])$ pertencem a Breaker}.
         \item \textbf{Estágio 2:} as estrelas entre $I$ e $V\setminus I$ são disjuntas, contêm todas as arestas livres de $I$ e têm tamanho $\le s_{\max} \le 2pn$ (redução ao caso uniforme $s_{\max}$ por monotonicidade).
         \item \textbf{Fechamento:} $k=n^{\Omega(1)} \Rightarrow H_{k-1}=\Theta(\ln k)=\Theta(\ln n)$, logo $2pn \le (b-1)H_{k-1} \Longleftarrow b \ge C'\frac{pn}{\ln n}$.
       \end{enumerate}
     \end{column}
 
-    \begin{column}{0.42\textwidth}
+    \begin{column}{0.45\textwidth}
+      \vspace{-0.04cm}
       \centering
-      \fitbox{\linewidth}{4.85cm}{%
+      \fitbox{\linewidth}{5.55cm}{%
         \begin{tikzpicture}
           % Conjunto I de candidatos intocados
           \node[vtx, fill=BreakerBg, draw=BreakerCol, text=BreakerCol] (c1) at (1.05, 3.25) {$v_1$};
@@ -1409,10 +1435,11 @@
           \node[pill=Primary] at (2.65, 0.45) {Caixa $k$ ($\le 2pn$)};
         \end{tikzpicture}%
       }
-      \par\vspace{0.04cm}
-      {\scriptsize\color{MutedCol} Estrelas entre $I$ e $V\setminus I$ são disjuntas e cobrem todas as arestas livres de $I$.}
+      \par\vspace{0.03cm}
+      {\fontsize{7pt}{8.4pt}\selectfont\color{MutedCol} Estrelas entre $I$ e $V\setminus I$ são disjuntas e cobrem todas as arestas livres de $I$.\par}
     \end{column}
   \end{columns}
+  \rolebadge[BreakerCol]{Breaker = BoxMaker}%
 \end{frame}
 
 % ============================================================================
@@ -1435,30 +1462,30 @@
   \vspace{0.04cm}
   \fitbox{0.96\linewidth}{2.45cm}{%
     \begin{tikzpicture}
-      % Faixas de zona
-      \fill[MakerBg] (0, 0.35) rectangle (4.1, 1.72);
-      \fill[AccentBg] (4.1, 0.35) rectangle (7.9, 1.72);
-      \fill[BreakerBg] (7.9, 0.35) rectangle (12.0, 1.72);
+      % Faixas de zona (comprimento horizontal e altura ampliados)
+      \fill[MakerBg] (0, 0.45) rectangle (6.0, 2.75);
+      \fill[AccentBg] (6.0, 0.45) rectangle (11.8, 2.75);
+      \fill[BreakerBg] (11.8, 0.45) rectangle (17.8, 2.75);
 
       % Eixo numerico
-      \draw[myarrow=TextDark, line width=1.4pt] (0, 0.35) -- (12.3, 0.35) node[right, font=\small\bfseries] {$b$};
+      \draw[myarrow=TextDark, line width=1.4pt] (0, 0.45) -- (18.3, 0.45) node[right, font=\normalsize\bfseries] {$b$};
 
-      % Marcadores de limiar
-      \draw[MakerCol, line width=1.4pt] (4.1, 0.18) -- (4.1, 1.82);
-      \node[below, font=\footnotesize\bfseries, text=MakerCol] at (4.1, 0.15) {$c\frac{pn}{\ln n}$};
+      % Barras verticais (marcadores de limiar)
+      \draw[MakerCol, line width=1.4pt] (6.0, 0.28) -- (6.0, 2.88);
+      \node[below, font=\small\bfseries, text=MakerCol] at (6.0, 0.24) {$c\frac{pn}{\ln n}$};
 
-      \draw[BreakerCol, line width=1.4pt] (7.9, 0.18) -- (7.9, 1.82);
-      \node[below, font=\footnotesize\bfseries, text=BreakerCol] at (7.9, 0.15) {$C'\frac{pn}{\ln n}$};
+      \draw[BreakerCol, line width=1.4pt] (11.8, 0.28) -- (11.8, 2.88);
+      \node[below, font=\small\bfseries, text=BreakerCol] at (11.8, 0.24) {$C'\frac{pn}{\ln n}$};
 
-      % Textos das zonas
-      \node[align=center, font=\footnotesize\bfseries, text=MakerCol] at (2.05, 1.05)
-        {Vitória de Maker (a.a.s.)\\[2pt]\scriptsize Teorema 9 (Potencial + Cortes)};
+      % Textos das zonas (largura horizontal ampliada e margem interna segura)
+      \node[align=center, text width=5.6cm, font=\normalsize\bfseries, text=MakerCol] at (3.00, 1.60)
+        {Vitória de Maker (a.a.s.)\\[4pt]{\small\mdseries Teorema 9 (Potencial + Cortes)}};
 
-      \node[align=center, font=\footnotesize\bfseries, text=AccentCol] at (6.0, 1.05)
-        {Escala Crítica (a.a.s.)\\[1pt]\scriptsize $b_{\mathcal{T}}^p(n) = \Theta\!\left(\frac{pn}{\ln n}\right)$\\[1pt]\tiny para $p > C\frac{\ln n}{n}$};
+      \node[align=center, text width=5.4cm, font=\normalsize\bfseries, text=AccentCol] at (8.90, 1.60)
+        {Escala Crítica (a.a.s.)\\[3pt]{\small $b_{\mathcal{T}}^p(n) = \Theta\!\left(\frac{pn}{\ln n}\right)$}\\[3pt]{\small\mdseries para $p > C\frac{\ln n}{n}$}};
 
-      \node[align=center, font=\footnotesize\bfseries, text=BreakerCol] at (9.95, 1.05)
-        {Vitória de Breaker (a.a.s.)\\[2pt]\scriptsize Teorema 8 (\emph{Box Game} + Graus)};
+      \node[align=center, text width=5.6cm, font=\normalsize\bfseries, text=BreakerCol] at (14.80, 1.60)
+        {Vitória de Breaker (a.a.s.)\\[4pt]{\small\mdseries Teorema 8 (\emph{Box Game} + Graus)}};
     \end{tikzpicture}%
   }
 
